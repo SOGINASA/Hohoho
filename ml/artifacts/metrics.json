@@ -1,0 +1,127 @@
+{
+  "test_setup": "новые пользователи; подарки — товары, не встречавшиеся в обучении",
+  "n_train": 32000,
+  "n_test": 8000,
+  "model": {
+    "roc_auc": 0.7788,
+    "brier": 0.1722,
+    "log_loss": 0.5174,
+    "ece": 0.0261,
+    "mae_vs_true_p": 0.1615,
+    "corr_vs_true_p": 0.7067
+  },
+  "baseline_logreg": {
+    "roc_auc": 0.7442,
+    "brier": 0.1833,
+    "log_loss": 0.5472,
+    "ece": 0.0189,
+    "mae_vs_true_p": 0.1928,
+    "corr_vs_true_p": 0.6295
+  },
+  "baseline_similarity_only_auc": 0.6463,
+  "oracle_auc_true_p": 0.8925,
+  "by_gift_kind": {
+    "disliked_category": {
+      "n": 771,
+      "pred_mean": 0.125,
+      "true_p_mean": 0.007,
+      "label_mean": 0.013
+    },
+    "liked_category": {
+      "n": 3025,
+      "pred_mean": 0.44,
+      "true_p_mean": 0.512,
+      "label_mean": 0.518
+    },
+    "random": {
+      "n": 2399,
+      "pred_mean": 0.23,
+      "true_p_mean": 0.161,
+      "label_mean": 0.161
+    },
+    "related_category": {
+      "n": 1248,
+      "pred_mean": 0.232,
+      "true_p_mean": 0.212,
+      "label_mean": 0.216
+    },
+    "wishlist_item": {
+      "n": 557,
+      "pred_mean": 0.711,
+      "true_p_mean": 0.881,
+      "label_mean": 0.867
+    }
+  },
+  "by_language": {
+    "ru": {
+      "n": 6917,
+      "roc_auc": 0.7824
+    },
+    "en": {
+      "n": 1083,
+      "roc_auc": 0.7595
+    }
+  },
+  "calibration_bins": [
+    {
+      "bin": "0.0-0.1",
+      "n": 1234,
+      "pred": 0.036,
+      "observed": 0.056
+    },
+    {
+      "bin": "0.1-0.2",
+      "n": 1607,
+      "pred": 0.163,
+      "observed": 0.185
+    },
+    {
+      "bin": "0.2-0.3",
+      "n": 1774,
+      "pred": 0.248,
+      "observed": 0.277
+    },
+    {
+      "bin": "0.3-0.4",
+      "n": 935,
+      "pred": 0.344,
+      "observed": 0.364
+    },
+    {
+      "bin": "0.4-0.5",
+      "n": 618,
+      "pred": 0.454,
+      "observed": 0.422
+    },
+    {
+      "bin": "0.5-0.6",
+      "n": 633,
+      "pred": 0.55,
+      "observed": 0.524
+    },
+    {
+      "bin": "0.6-0.7",
+      "n": 345,
+      "pred": 0.646,
+      "observed": 0.6
+    },
+    {
+      "bin": "0.7-0.8",
+      "n": 179,
+      "pred": 0.742,
+      "observed": 0.698
+    },
+    {
+      "bin": "0.8-0.9",
+      "n": 312,
+      "pred": 0.854,
+      "observed": 0.83
+    },
+    {
+      "bin": "0.9-1.0",
+      "n": 363,
+      "pred": 0.947,
+      "observed": 0.915
+    }
+  ]
+}

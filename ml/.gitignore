@@ -1,0 +1,4 @@
+# Синтетический датасет пересоздаётся скриптом scripts/train.py
+data/
+__pycache__/
+.pytest_cache/
