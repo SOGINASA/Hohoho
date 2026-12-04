@@ -1,0 +1,53 @@
+flowchart TB
+    subgraph Clients["Клиенты"]
+        Browser["Браузер"]
+        Android["Android · Kotlin / WebView"]
+        IOS["iOS · Swift"]
+    end
+
+    subgraph Frontend["React"]
+        App["app · запуск, провайдеры, маршруты"]
+        Pages["pages · экраны и сборка сценариев"]
+        Features["features · независимые действия"]
+        Entities["entities · данные и query hooks"]
+        Shared["shared · UI, HTTP, конфигурация"]
+
+        App --> Pages
+        Pages --> Features
+        Pages --> Entities
+        Features --> Entities
+        Entities --> Shared
+        Features --> Shared
+
+        Query["TanStack Query · серверное состояние"]
+        Zustand["Zustand · состояние интерфейса"]
+        Entities -.-> Query
+        Features -.-> Query
+        Features -.-> Zustand
+    end
+
+    subgraph Server["Flask"]
+        Flask["Flask API · авторизация и права на каждый ресурс"]
+        DB[("PostgreSQL")]
+        Draw["Жеребьёвка с исключениями"]
+        ML["Оценка подарка · ML"]
+        Notifications["Доставка уведомлений и напоминаний"]
+        Flask --> DB
+        Flask --> Draw
+        Flask --> ML
+        Flask --> Notifications
+    end
+
+    Browser --> App
+    Android --> App
+    IOS --> Flask
+    Shared ==>|"HTTPS · согласованный контракт"| Flask
+
+    classDef client fill:#eef2ff,stroke:#6366f1,color:#1e1b4b
+    classDef layer fill:#f0fdf4,stroke:#16a34a,color:#14532d
+    classDef state fill:#fffbeb,stroke:#d97706,color:#78350f
+    classDef backend fill:#f8fafc,stroke:#64748b,color:#0f172a
+    class Browser,Android,IOS client
+    class App,Pages,Features,Entities,Shared layer
+    class Query,Zustand state
+    class Flask,DB,Draw,ML,Notifications backend

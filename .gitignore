@@ -1,0 +1,57 @@
+# ── AI-ассистенты и их локальные файлы ──────────────────────────
+# Claude Code
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+**/CLAUDE.md
+**/CLAUDE.local.md
+.mcp.json
+.claudeignore
+
+# Cursor
+.cursor/
+.cursorrules
+.cursorignore
+.cursorindexingignore
+
+# GitHub Copilot
+.github/copilot-instructions.md
+.github/instructions/
+.github/prompts/
+.copilot/
+
+# Windsurf / Codeium
+.windsurf/
+.windsurfrules
+.codeium/
+
+# Aider
+.aider*
+.aider.conf.yml
+
+# Continue, Cline, Roo, Kilo
+.continue/
+.clinerules
+.clinerules/
+.cline/
+.roo/
+.roomodes
+.kilocode/
+
+# Codex, Gemini, Junie, Zed, Amazon Q, Tabnine и общие агентские файлы
+AGENTS.md
+**/AGENTS.md
+GEMINI.md
+.gemini/
+.codex/
+.junie/
+.zed/
+.amazonq/
+.tabnine/
+.specstory/
+.ai/
+.llm/
+.prompts/
+prompts/
+*.prompt.md
+/docs

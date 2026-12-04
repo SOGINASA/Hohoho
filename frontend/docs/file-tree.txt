@@ -1,0 +1,411 @@
+ПРОЕКТНОЕ ДЕРЕВО. Перечисленные ниже исходники пока не созданы.
+Файлы добавляются по мере реализации сценариев; пустые заглушки не требуются.
+[ML] — выбранное командой расширение поверх обязательного MVP.
+[канал] — адаптер уточняется после выбора push / почты / Telegram.
+
+frontend/
+├── README.md
+├── docs/
+│   ├── architecture.md
+│   ├── architecture.mmd
+│   ├── architecture.svg
+│   └── file-tree.txt
+├── public/
+│   └── favicon.svg
+├── index.html
+├── package.json
+├── package-lock.json
+├── .env.example                         # Только публичные параметры Vite
+├── .gitignore
+├── tsconfig.json
+├── tsconfig.app.json
+├── tsconfig.node.json
+├── vite.config.ts
+├── eslint.config.js                     # В том числе ограничения импортов
+├── prettier.config.js
+├── vitest.config.ts
+├── playwright.config.ts
+├── src/
+│   ├── main.tsx
+│   ├── vite-env.d.ts
+│   │
+│   ├── app/
+│   │   ├── App.tsx
+│   │   ├── providers/
+│   │   │   ├── AppProviders.tsx
+│   │   │   ├── QueryProvider.tsx
+│   │   │   ├── RouterProvider.tsx
+│   │   │   └── ErrorBoundary.tsx
+│   │   ├── router/
+│   │   │   ├── router.tsx
+│   │   │   ├── RequireSession.tsx
+│   │   │   └── RouteError.tsx
+│   │   ├── layouts/
+│   │   │   ├── AuthLayout.tsx
+│   │   │   ├── AppLayout.tsx
+│   │   │   ├── AppHeader.tsx
+│   │   │   ├── DesktopNavigation.tsx
+│   │   │   └── MobileNavigation.tsx
+│   │   ├── session/
+│   │   │   ├── SessionLifecycle.tsx      # Выход, смена аккаунта, очистка cache/drafts
+│   │   │   └── reset-client-session.ts
+│   │   └── styles/
+│   │       └── globals.css              # Tailwind + базовые стили + импорт токенов
+│   │
+│   ├── pages/                           # Каждый каталог — независимый экран
+│   │   ├── sign-in/
+│   │   │   ├── ui/SignInPage.tsx
+│   │   │   └── index.ts
+│   │   ├── sign-up/
+│   │   │   ├── ui/SignUpPage.tsx
+│   │   │   └── index.ts
+│   │   ├── groups/
+│   │   │   ├── ui/GroupsPage.tsx
+│   │   │   ├── ui/GroupsList.tsx
+│   │   │   ├── ui/GroupsEmptyState.tsx
+│   │   │   └── index.ts
+│   │   ├── create-group/
+│   │   │   ├── ui/CreateGroupPage.tsx
+│   │   │   └── index.ts
+│   │   ├── join-group/
+│   │   │   ├── ui/JoinGroupPage.tsx
+│   │   │   └── index.ts
+│   │   ├── group-overview/
+│   │   │   ├── ui/GroupOverviewPage.tsx
+│   │   │   ├── ui/GroupDates.tsx
+│   │   │   ├── ui/GroupProgress.tsx
+│   │   │   ├── ui/MyGiftProgress.tsx
+│   │   │   └── index.ts
+│   │   ├── group-members/
+│   │   │   ├── ui/GroupMembersPage.tsx
+│   │   │   ├── ui/MemberList.tsx
+│   │   │   └── index.ts
+│   │   ├── group-settings/
+│   │   │   ├── ui/GroupSettingsPage.tsx
+│   │   │   └── index.ts
+│   │   ├── my-wishlist/
+│   │   │   ├── ui/MyWishlistPage.tsx
+│   │   │   └── index.ts
+│   │   ├── draw/
+│   │   │   ├── ui/DrawPage.tsx
+│   │   │   ├── ui/DrawReadiness.tsx
+│   │   │   └── index.ts
+│   │   ├── recipient/
+│   │   │   ├── ui/RecipientPage.tsx
+│   │   │   ├── ui/RecipientWishlist.tsx
+│   │   │   └── index.ts
+│   │   ├── chat/
+│   │   │   ├── ui/ChatPage.tsx
+│   │   │   ├── ui/ChatHeader.tsx
+│   │   │   ├── ui/ConversationSwitcher.tsx
+│   │   │   ├── ui/MessageList.tsx
+│   │   │   ├── ui/ChatEmptyState.tsx
+│   │   │   └── index.ts
+│   │   ├── gift-assistant/              # [ML]
+│   │   │   ├── ui/GiftAssistantPage.tsx
+│   │   │   └── index.ts
+│   │   ├── profile/
+│   │   │   ├── ui/ProfilePage.tsx
+│   │   │   └── index.ts
+│   │   └── not-found/
+│   │       ├── ui/NotFoundPage.tsx
+│   │       └── index.ts
+│   │
+│   ├── features/                        # api = запись; model = поведение; ui = формы
+│   │   ├── sign-in/
+│   │   │   ├── api/sign-in.ts
+│   │   │   ├── model/use-sign-in.ts
+│   │   │   ├── model/sign-in.types.ts
+│   │   │   ├── ui/SignInForm.tsx
+│   │   │   └── index.ts
+│   │   ├── sign-up/
+│   │   │   ├── api/sign-up.ts
+│   │   │   ├── model/use-sign-up.ts
+│   │   │   ├── ui/SignUpForm.tsx
+│   │   │   └── index.ts
+│   │   ├── sign-out/
+│   │   │   ├── api/sign-out.ts
+│   │   │   ├── model/use-sign-out.ts
+│   │   │   ├── ui/SignOutButton.tsx
+│   │   │   └── index.ts
+│   │   ├── edit-profile/
+│   │   │   ├── api/update-profile.ts
+│   │   │   ├── api/upload-avatar.ts
+│   │   │   ├── model/use-edit-profile.ts
+│   │   │   ├── ui/ProfileForm.tsx
+│   │   │   ├── ui/AvatarPicker.tsx
+│   │   │   └── index.ts
+│   │   ├── delete-account/
+│   │   │   ├── api/delete-account.ts
+│   │   │   ├── model/use-delete-account.ts
+│   │   │   ├── ui/DeleteAccountDialog.tsx
+│   │   │   └── index.ts
+│   │   ├── create-group/
+│   │   │   ├── api/create-group.ts
+│   │   │   ├── model/use-create-group.ts
+│   │   │   ├── model/validate-group-form.ts
+│   │   │   ├── ui/CreateGroupForm.tsx
+│   │   │   ├── ui/BudgetField.tsx
+│   │   │   ├── ui/GroupDateFields.tsx
+│   │   │   └── index.ts
+│   │   ├── join-group/
+│   │   │   ├── api/join-group.ts
+│   │   │   ├── model/use-join-group.ts
+│   │   │   ├── ui/JoinGroupForm.tsx
+│   │   │   └── index.ts
+│   │   ├── invite-members/
+│   │   │   ├── api/create-invitation.ts
+│   │   │   ├── model/use-invitation.ts
+│   │   │   ├── ui/InviteMembersDialog.tsx
+│   │   │   ├── ui/CopyInvitationButton.tsx
+│   │   │   └── index.ts
+│   │   ├── edit-group/
+│   │   │   ├── api/update-group.ts
+│   │   │   ├── model/use-edit-group.ts
+│   │   │   ├── ui/EditGroupForm.tsx
+│   │   │   └── index.ts
+│   │   ├── edit-wishlist/
+│   │   │   ├── api/add-wishlist-item.ts
+│   │   │   ├── api/update-wishlist-item.ts
+│   │   │   ├── api/remove-wishlist-item.ts
+│   │   │   ├── api/update-wishlist-preferences.ts
+│   │   │   ├── model/use-wishlist-item-editor.ts
+│   │   │   ├── model/use-wishlist-preferences.ts
+│   │   │   ├── ui/WishlistItemForm.tsx
+│   │   │   ├── ui/WishlistItemActions.tsx
+│   │   │   ├── ui/DoNotGiftField.tsx
+│   │   │   ├── ui/SizesField.tsx
+│   │   │   └── index.ts
+│   │   ├── configure-draw-exclusions/
+│   │   │   ├── api/update-draw-exclusions.ts
+│   │   │   ├── model/use-draw-exclusions.ts
+│   │   │   ├── ui/DrawExclusionsEditor.tsx
+│   │   │   ├── ui/ExcludedPairRow.tsx
+│   │   │   └── index.ts
+│   │   ├── run-draw/
+│   │   │   ├── api/run-draw.ts
+│   │   │   ├── model/use-run-draw.ts
+│   │   │   ├── ui/RunDrawDialog.tsx
+│   │   │   ├── ui/DrawImpossibleNotice.tsx
+│   │   │   └── index.ts
+│   │   ├── send-message/
+│   │   │   ├── api/send-message.ts
+│   │   │   ├── model/use-send-message.ts
+│   │   │   ├── model/message-draft.store.ts
+│   │   │   ├── ui/MessageComposer.tsx
+│   │   │   └── index.ts
+│   │   ├── mark-gift-purchased/
+│   │   │   ├── api/mark-gift-purchased.ts
+│   │   │   ├── model/use-mark-gift-purchased.ts
+│   │   │   ├── ui/MarkPurchasedButton.tsx
+│   │   │   └── index.ts
+│   │   ├── mark-gift-received/
+│   │   │   ├── api/mark-gift-received.ts
+│   │   │   ├── model/use-mark-gift-received.ts
+│   │   │   ├── ui/MarkReceivedButton.tsx
+│   │   │   └── index.ts
+│   │   ├── configure-notifications/     # [канал] Привязка выбранного канала
+│   │   │   ├── api/update-notification-settings.ts
+│   │   │   ├── model/use-notification-settings.ts
+│   │   │   ├── ui/NotificationSettings.tsx
+│   │   │   └── index.ts
+│   │   └── assess-gift/                 # [ML]
+│   │       ├── api/assess-gift.ts
+│   │       ├── model/use-assess-gift.ts
+│   │       ├── model/gift-input.types.ts
+│   │       ├── model/gift-input.store.ts
+│   │       ├── model/validate-gift-input.ts
+│   │       ├── ui/GiftAssessmentForm.tsx
+│   │       ├── ui/GiftLinkInput.tsx
+│   │       ├── ui/GiftPhotoInput.tsx
+│   │       ├── ui/GiftDescriptionInput.tsx
+│   │       └── index.ts
+│   │
+│   ├── entities/                        # Чтение API + доменные типы + query keys
+│   │   ├── session/
+│   │   │   ├── api/get-session.ts
+│   │   │   ├── model/session.types.ts
+│   │   │   ├── model/session.keys.ts
+│   │   │   ├── model/use-session-query.ts
+│   │   │   └── index.ts
+│   │   ├── user/
+│   │   │   ├── api/get-my-profile.ts
+│   │   │   ├── model/user.types.ts
+│   │   │   ├── model/user.keys.ts
+│   │   │   ├── model/use-my-profile-query.ts
+│   │   │   ├── ui/UserAvatar.tsx
+│   │   │   ├── ui/UserName.tsx
+│   │   │   └── index.ts
+│   │   ├── group/
+│   │   │   ├── api/get-groups.ts
+│   │   │   ├── api/get-group.ts
+│   │   │   ├── api/get-group-members.ts
+│   │   │   ├── api/get-group-progress.ts
+│   │   │   ├── api/get-draw-exclusions.ts
+│   │   │   ├── model/group.types.ts
+│   │   │   ├── model/membership.types.ts
+│   │   │   ├── model/group.keys.ts
+│   │   │   ├── model/use-groups-query.ts
+│   │   │   ├── model/use-group-query.ts
+│   │   │   ├── model/use-group-members-query.ts
+│   │   │   ├── model/use-group-progress-query.ts
+│   │   │   ├── model/use-draw-exclusions-query.ts
+│   │   │   ├── ui/GroupCard.tsx
+│   │   │   ├── ui/GroupBudget.tsx
+│   │   │   ├── ui/GroupPhaseBadge.tsx
+│   │   │   ├── ui/MemberRow.tsx
+│   │   │   └── index.ts
+│   │   ├── wishlist/
+│   │   │   ├── api/get-my-wishlist.ts
+│   │   │   ├── api/get-recipient-wishlist.ts
+│   │   │   ├── model/wishlist.types.ts
+│   │   │   ├── model/wishlist.keys.ts
+│   │   │   ├── model/use-my-wishlist-query.ts
+│   │   │   ├── model/use-recipient-wishlist-query.ts
+│   │   │   ├── ui/WishlistItemCard.tsx
+│   │   │   ├── ui/WishlistPreferences.tsx
+│   │   │   └── index.ts
+│   │   ├── assignment/
+│   │   │   ├── api/get-my-recipient.ts
+│   │   │   ├── model/assignment.types.ts
+│   │   │   ├── model/assignment.keys.ts
+│   │   │   ├── model/use-my-recipient-query.ts
+│   │   │   ├── ui/RecipientCard.tsx
+│   │   │   └── index.ts
+│   │   ├── conversation/
+│   │   │   ├── api/get-my-conversations.ts
+│   │   │   ├── api/get-messages.ts
+│   │   │   ├── model/conversation.types.ts
+│   │   │   ├── model/message.types.ts
+│   │   │   ├── model/conversation.keys.ts
+│   │   │   ├── model/use-my-conversations-query.ts
+│   │   │   ├── model/use-messages-query.ts
+│   │   │   ├── ui/MessageBubble.tsx
+│   │   │   ├── ui/MessageTime.tsx
+│   │   │   └── index.ts
+│   │   ├── gift/
+│   │   │   ├── api/get-my-gift-statuses.ts
+│   │   │   ├── model/gift.types.ts
+│   │   │   ├── model/gift.keys.ts
+│   │   │   ├── model/use-my-gift-statuses-query.ts
+│   │   │   ├── ui/GiftStatusBadge.tsx
+│   │   │   └── index.ts
+│   │   └── gift-assessment/             # [ML]
+│   │       ├── model/gift-assessment.types.ts
+│   │       ├── ui/GiftAssessmentResult.tsx
+│   │       ├── ui/GiftMatchScore.tsx
+│   │       ├── ui/GiftAssessmentReasons.tsx
+│   │       └── index.ts
+│   │
+│   └── shared/
+│       ├── api/
+│       │   ├── http-client.ts           # fetch, AbortSignal, заголовки, ошибки
+│       │   ├── api-error.ts
+│       │   ├── query-client.ts
+│       │   ├── auth-events.ts           # Транспорт сообщает об истечении сессии
+│       │   ├── generated/
+│       │   │   └── schema.d.ts          # После согласования OpenAPI с backend
+│       │   └── index.ts
+│       ├── auth/
+│       │   ├── token-memory.ts         # Если выбран Bearer JWT для web
+│       │   └── index.ts
+│       ├── config/
+│       │   ├── env.ts
+│       │   ├── feature-flags.ts
+│       │   └── index.ts
+│       ├── routes/
+│       │   ├── paths.ts
+│       │   └── index.ts
+│       ├── ui/                         # Публичный index.ts у каждого компонента
+│       │   ├── button/
+│       │   │   ├── Button.tsx
+│       │   │   ├── button.variants.ts
+│       │   │   └── index.ts
+│       │   ├── input/
+│       │   │   ├── Input.tsx
+│       │   │   └── index.ts
+│       │   ├── textarea/
+│       │   │   ├── Textarea.tsx
+│       │   │   └── index.ts
+│       │   ├── form-field/
+│       │   │   ├── FormField.tsx
+│       │   │   └── index.ts
+│       │   ├── dialog/
+│       │   │   ├── Dialog.tsx
+│       │   │   └── index.ts
+│       │   ├── card/
+│       │   │   ├── Card.tsx
+│       │   │   └── index.ts
+│       │   ├── avatar/
+│       │   │   ├── Avatar.tsx
+│       │   │   └── index.ts
+│       │   ├── badge/
+│       │   │   ├── Badge.tsx
+│       │   │   └── index.ts
+│       │   ├── skeleton/
+│       │   │   ├── Skeleton.tsx
+│       │   │   └── index.ts
+│       │   ├── empty-state/
+│       │   │   ├── EmptyState.tsx
+│       │   │   └── index.ts
+│       │   ├── error-state/
+│       │   │   ├── ErrorState.tsx
+│       │   │   └── index.ts
+│       │   └── toast/
+│       │       ├── ToastViewport.tsx
+│       │       ├── toast.store.ts
+│       │       └── index.ts
+│       ├── lib/                        # Узкие библиотеки с конкретным назначением
+│       │   ├── date/
+│       │   │   ├── format-date.ts
+│       │   │   └── index.ts
+│       │   ├── money/
+│       │   │   ├── format-money.ts
+│       │   │   └── index.ts
+│       │   ├── classnames/
+│       │   │   ├── cn.ts
+│       │   │   └── index.ts
+│       │   └── url/
+│       │       ├── validate-public-url.ts
+│       │       └── index.ts
+│       ├── styles/
+│       │   └── tokens.css              # Цвета, шрифты, интервалы, скругления
+│       └── assets/
+│           ├── icons/                  # SVG исходники, по одному файлу на иконку
+│           └── illustrations/          # Декор, отдельно от логики интерфейса
+│
+└── tests/
+    ├── setup.ts
+    ├── render-with-providers.tsx
+    ├── fixtures/
+    │   ├── users.ts
+    │   ├── groups.ts
+    │   └── conversations.ts
+    ├── mocks/
+    │   ├── server.ts
+    │   ├── auth.handlers.ts
+    │   ├── groups.handlers.ts
+    │   ├── wishlist.handlers.ts
+    │   ├── draw.handlers.ts
+    │   ├── chat.handlers.ts
+    │   ├── gifts.handlers.ts
+    │   └── gift-assessment.handlers.ts
+    ├── integration/
+    │   ├── session-isolation.test.tsx
+    │   ├── group-access-errors.test.tsx
+    │   ├── wishlist-editing.test.tsx
+    │   ├── draw-impossible.test.tsx
+    │   ├── anonymous-chat.test.tsx
+    │   ├── gift-status-directions.test.tsx
+    │   └── gift-assessment-errors.test.tsx
+    └── e2e/
+        ├── gift-exchange.spec.ts
+        ├── invitation-after-login.spec.ts
+        └── mobile-chat.spec.ts
+
+ДОПОЛНИТЕЛЬНЫЕ ПРАВИЛА:
+• Чистые функции тестируются рядом: validate-group-form.test.ts и т. п.
+• api/model/lib/ui создаются только при наличии соответствующей ответственности.
+• Компонентные CSS-файлы добавляются для сложных стилей; Tailwind остаётся основой.
+• Локальные типы остаются в своём файле; отдельный *.types.ts нужен для общего контракта.
+• Путь одной строки вида ui/ChatPage.tsx означает реальную папку ui и файл ChatPage.tsx.
