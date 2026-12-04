@@ -55,5 +55,11 @@ GEMINI.md
 prompts/
 *.prompt.md
 /docs
-
 ТЗ_Приложение_для_обмена_подарками_2.pdf
+Frontend-Skills-Kit
+
+# Рабочие исходники иллюстраций и служебные файлы экспорта
+/output
+/tmp
+frontend/src/shared/assets/illustrations/manifest.json
+frontend/src/shared/assets/illustrations/social/
