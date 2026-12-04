@@ -1,0 +1,41 @@
+import { splitDoNotGift, type Wishlist } from '../model/wishlist.types';
+
+const sizeLabels = { clothing: 'Одежда', shoes: 'Обувь', ring: 'Кольцо' } as const;
+
+/** «Что не дарить» — красным карандашом; пустые размеры получателю не показываем вовсе */
+export function WishlistPreferences({ wishlist }: { wishlist: Wishlist }) {
+  const doNot = splitDoNotGift(wishlist.doNotGift);
+  const sizes = (Object.keys(sizeLabels) as (keyof typeof sizeLabels)[]).filter((key) => wishlist.sizes[key]);
+
+  if (!doNot.length && !sizes.length) return null;
+
+  return (
+    <div className="flex flex-col gap-5">
+      {doNot.length > 0 && (
+        <section>
+          <h3 className="mb-2 font-sans text-lg font-semibold text-danger">Что не дарить</h3>
+          <ul className="flex flex-col gap-1">
+            {doNot.map((entry) => (
+              <li key={entry} className="strike-pencil">
+                {entry}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {sizes.length > 0 && (
+        <section>
+          <h3 className="mb-2 font-sans text-lg font-semibold">Размеры</h3>
+          <ul className="flex flex-wrap gap-2">
+            {sizes.map((key) => (
+              <li key={key} className="rounded-full bg-fill px-3 py-1 text-sm">
+                <span className="text-muted">{sizeLabels[key]}:</span>{' '}
+                <b className="font-semibold">{wishlist.sizes[key]}</b>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}

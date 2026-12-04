@@ -1,0 +1,286 @@
+@import 'tailwindcss';
+@import '../../shared/styles/tokens.css';
+
+/* Ночная тема: системная тёмная (если не выбрана светлая) или явная data-theme=night */
+@custom-variant night {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) & {
+      @slot;
+    }
+  }
+  :root[data-theme='night'] & {
+    @slot;
+  }
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-heading: var(--heading);
+  --color-line: var(--border);
+  --color-control: var(--border-control);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-decor: var(--decor);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-chrome: var(--chrome);
+  --color-on-chrome: var(--on-chrome);
+  --color-pine: var(--pine);
+  --color-mandarin: var(--mandarin);
+  --color-cranberry: var(--cranberry);
+  --color-foil: var(--foil);
+  --color-garland: var(--garland);
+  --color-paper: var(--paper);
+  --color-fill: var(--fill);
+  --color-fill-strong: var(--fill-strong);
+  --color-separator: var(--separator);
+  --color-accent-tint: var(--accent-tint);
+  --color-glass: var(--glass);
+
+  --font-display: 'Lora', Georgia, serif;
+  --font-sans: 'Golos Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-hand: 'Caveat', 'Segoe Print', cursive;
+
+  --radius-paper: var(--radius-paper);
+  --radius-card: var(--radius-card);
+  --radius-control: var(--radius-control);
+  --radius-bubble: var(--radius-bubble);
+  --radius-ticket: var(--radius-ticket);
+  --radius-sheet: var(--radius-sheet);
+
+  --shadow-paper: var(--shadow-paper);
+  --shadow-lifted: var(--shadow-lifted);
+  --shadow-pressed: var(--shadow-pressed);
+  --shadow-card: var(--shadow-card);
+  --shadow-glass: var(--glass-shadow);
+
+  --ease-out: var(--ease-out);
+  --ease-unfold: var(--ease-unfold);
+  --ease-spring: var(--ease-spring);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    /* Без серой вспышки при касании: нажатие показываем сами */
+    -webkit-tap-highlight-color: transparent;
+    /* Якоря и фокус не прячутся под липкой шапкой */
+    scroll-padding-top: 72px;
+  }
+  /* Без задержки двойного касания на кнопках и ссылках */
+  a,
+  button,
+  [role='tab'],
+  label {
+    touch-action: manipulation;
+  }
+  body {
+    min-height: 100dvh;
+    background-color: var(--surface);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Фактура бумаги: SVG-шум, около 1 КБ, без загрузки картинки */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  #root {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    color: var(--heading);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  /* Поля не меньше 16 px: иначе iOS Safari приближает страницу при фокусе */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--mandarin) 30%, transparent);
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .caps {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  /* Стекло в духе iOS: размытие и насыщенность фона, светлая кромка сверху */
+  .glass {
+    background-color: var(--glass);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-edge),
+      inset 0 0 0 0.5px var(--glass-edge),
+      var(--glass-shadow);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background-color: var(--glass-strong);
+    }
+  }
+  /* Отступ снизу под плавающую панель вкладок */
+  .pb-tabbar {
+    padding-bottom: var(--tabbar-space);
+  }
+  /* Нажатие на строку списка: подсветка, как у ячеек iOS */
+  .press {
+    transition: background-color 0.2s ease;
+  }
+  .press:active {
+    background-color: var(--fill);
+    transition-duration: 0s;
+  }
+  /* Появление блоков лендинга при прокрутке */
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.6s var(--ease-out),
+      transform 0.6s var(--ease-out);
+  }
+  .reveal[data-visible='true'] {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  /* Перфорация отрывного билета: полукруглые вырезы по левому и правому краю */
+  .perforated {
+    --hole: 7px;
+    mask:
+      radial-gradient(circle var(--hole) at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--hole) at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+  }
+  /* Тетрадный лист в клетку */
+  .squared {
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 8px 8px;
+    background-position: -1px -1px;
+  }
+  /* «Красный карандаш»: волнистое зачёркивание */
+  .strike-pencil {
+    text-decoration: line-through wavy var(--danger);
+    text-decoration-thickness: 1.5px;
+  }
+}
+
+@keyframes hat-shake {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-4deg);
+  }
+  40% {
+    transform: rotate(3deg);
+  }
+  60% {
+    transform: rotate(-2deg);
+  }
+  80% {
+    transform: rotate(1deg);
+  }
+}
+@keyframes unfold-top {
+  from {
+    transform: perspective(600px) rotateX(-180deg);
+  }
+  to {
+    transform: perspective(600px) rotateX(0deg);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes paper-shimmer {
+  from {
+    background-position: -200px 0;
+  }
+  to {
+    background-position: 200px 0;
+  }
+}
+@keyframes bulb-on {
+  0% {
+    background-color: var(--border);
+  }
+  40% {
+    background-color: var(--garland);
+  }
+  55% {
+    background-color: var(--border);
+  }
+  70%,
+  100% {
+    background-color: var(--garland);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 150ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 150ms !important;
+  }
+}

@@ -1,0 +1,52 @@
+import { useState } from 'react';
+import { Button } from '@/shared/ui/button';
+import { Dialog } from '@/shared/ui/dialog';
+import { Icon } from '@/shared/ui/icon';
+import { useInvitation } from '../model/use-invitation';
+import { CopyInvitationButton } from './CopyInvitationButton';
+import { InviteTicket } from './InviteTicket';
+
+export function InviteMembersDialog({
+  code,
+  groupName,
+  trigger = 'Позвать людей',
+}: {
+  code: string;
+  groupName: string;
+  trigger?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const invitation = useInvitation(code, groupName);
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>
+        <Icon name="plus" size={20} /> {trigger}
+      </Button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Позвать в группу"
+        description="Отправь ссылку в общий чат. Кто откроет, сразу попадёт в группу. Можно продиктовать и код."
+      >
+        <div className="flex flex-col gap-4 pb-5">
+          <InviteTicket code={code} />
+          <p
+            className="truncate rounded-[var(--radius-paper)] bg-surface px-3 py-2 text-sm text-muted"
+            title={invitation.link}
+          >
+            {invitation.link}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <CopyInvitationButton copied={invitation.copied} onCopy={invitation.copy} />
+            {invitation.canShare && (
+              <Button variant="ghost" onClick={invitation.share}>
+                <Icon name="send" size={20} /> Поделиться
+              </Button>
+            )}
+          </div>
+        </div>
+      </Dialog>
+    </>
+  );
+}

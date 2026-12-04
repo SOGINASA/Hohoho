@@ -1,0 +1,41 @@
+import type { ReactNode } from 'react';
+import { shopDomain } from '@/shared/lib/url';
+import { Icon } from '@/shared/ui/icon';
+import type { WishlistItem } from '../model/wishlist.types';
+
+/** Позиция как строчка на тетрадном листе: рукописный номер слева, ссылка — бирка на ниточке */
+export function WishlistItemCard({
+  item,
+  index,
+  actions,
+}: {
+  item: WishlistItem;
+  index: number;
+  actions?: ReactNode;
+}) {
+  const domain = item.url ? shopDomain(item.url) : null;
+  return (
+    <li className="flex gap-3 py-3">
+      <span aria-hidden className="w-6 shrink-0 pt-0.5 text-right font-hand text-2xl leading-6 text-accent">
+        {index + 1}.
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <p className="font-medium break-words">{item.title}</p>
+        {item.comment && <p className="text-sm break-words text-muted">{item.comment}</p>}
+        {item.url && domain && (
+          <a
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="mt-1 inline-flex max-w-full items-center gap-1.5 self-start rounded-full bg-fill py-1 pr-3 pl-2 text-sm text-accent underline-offset-2 hover:underline"
+          >
+            <Icon name="tag" size={16} />
+            <span className="truncate">{domain}</span>
+            <span className="sr-only">(откроется в новой вкладке)</span>
+          </a>
+        )}
+      </div>
+      {actions}
+    </li>
+  );
+}

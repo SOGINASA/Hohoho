@@ -1,0 +1,149 @@
+/* Дизайн-токены Hohoho. Источник: docs/Hohoho_Дизайн_интерфейса.docx, разделы 3 и 5.
+   Компоненты используют только семантические имена (--surface, --text, ...). */
+:root {
+  /* палитра */
+  --paper: #f7f1e6;
+  --paper-light: #fffcf6;
+  --ink: #2a2320;
+  --pencil: #6b5f55;
+  --pine: #1f3d2b;
+  --mandarin: #e8742a;
+  --mandarin-dark: #ad440e;
+  --cranberry: #a8233a;
+  --foil: #c9a24a;
+  --line: #d9cfbf;
+  --line-control: #8c7f72;
+  --night: #0f1b2d;
+  --night-raised: #17263c;
+  --snow: #eef2f6;
+  --frost: #a9b6c6;
+  --garland: #f4c77b;
+
+  /* семантика: светлая тема.
+     Фон экрана чуть глубже бумаги, ячейки светлее — блоки разделяет поверхность, а не рамки (как сгруппированные списки iOS) */
+  --surface: #f2ebdf;
+  --surface-raised: #fffcf7;
+  /* заливки для тонированных кнопок, полей и нажатий (аналог systemFill) */
+  --fill: rgb(120 98 76 / 0.1);
+  --fill-strong: rgb(120 98 76 / 0.16);
+  --separator: rgb(60 46 34 / 0.13);
+  --accent-tint: color-mix(in srgb, var(--mandarin-dark) 11%, transparent);
+  /* стекло: панель вкладок, шапка при прокрутке, листы */
+  --glass: rgb(255 252 247 / 0.62);
+  --glass-strong: rgb(255 252 247 / 0.82);
+  --glass-edge: rgb(255 255 255 / 0.75);
+  --glass-shadow: 0 10px 30px -8px rgb(42 35 32 / 0.22), 0 2px 6px rgb(42 35 32 / 0.06);
+  --text: var(--ink);
+  --text-muted: var(--pencil);
+  --heading: var(--pine);
+  --border: var(--line);
+  --border-control: var(--line-control);
+  --accent: var(--mandarin-dark);
+  --on-accent: #ffffff;
+  --decor: var(--mandarin);
+  --focus: var(--mandarin-dark);
+  --success: #2f6b47;
+  --warning: #8a6414;
+  --danger: var(--cranberry);
+  --chrome: var(--pine);
+  --on-chrome: var(--paper);
+  --grain-opacity: 0.04;
+
+  /* тени: цвет чернил, не чёрный */
+  --shadow-paper: 0 1px 2px rgb(42 35 32 / 0.05), 0 8px 22px -12px rgb(42 35 32 / 0.2);
+  --shadow-card: 0 1px 1px rgb(42 35 32 / 0.03), 0 4px 14px -6px rgb(42 35 32 / 0.08);
+  --shadow-lifted: 0 2px 4px rgb(42 35 32 / 0.05), 0 18px 40px -16px rgb(42 35 32 / 0.3);
+  --shadow-pressed: inset 0 1px 2px rgb(42 35 32 / 0.15);
+
+  /* формы */
+  --radius-paper: 2px;
+  --radius-card: 22px;
+  --radius-ticket: 14px;
+  --radius-control: 14px;
+  --radius-bubble: 20px;
+  --radius-sheet: 32px;
+
+  /* плавающая панель вкладок и место под неё */
+  --tabbar-h: 62px;
+  --tabbar-gap: max(env(safe-area-inset-bottom), 12px);
+  --tabbar-space: calc(var(--tabbar-h) + var(--tabbar-gap) + 20px);
+
+  /* движение */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-unfold: cubic-bezier(0.3, 1.3, 0.5, 1);
+  /* пружина с небольшим перелётом — как у системных переключений */
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --surface: var(--night);
+    --surface-raised: var(--night-raised);
+    --text: var(--snow);
+    --text-muted: var(--frost);
+    --heading: var(--snow);
+    --border: #2a3a52;
+    --border-control: #6e819a;
+    --accent: var(--mandarin);
+    --on-accent: var(--night);
+    --focus: var(--mandarin);
+    --success: #7fbf96;
+    --warning: var(--garland);
+    --danger: #e07a8a;
+    --chrome: var(--night-raised);
+    --on-chrome: var(--snow);
+    --grain-opacity: 0.02;
+    --shadow-paper: 0 1px 0 rgb(0 0 0 / 0.2), 0 6px 16px -8px rgb(0 0 0 / 0.5);
+    --shadow-lifted: 0 14px 28px -12px rgb(0 0 0 / 0.6);
+    --fill: rgb(169 182 198 / 0.14);
+    --fill-strong: rgb(169 182 198 / 0.22);
+    --separator: rgb(169 182 198 / 0.16);
+    --accent-tint: color-mix(in srgb, var(--mandarin) 16%, transparent);
+    --glass: rgb(23 38 60 / 0.6);
+    --glass-strong: rgb(23 38 60 / 0.85);
+    --glass-edge: rgb(255 255 255 / 0.14);
+    --glass-shadow: 0 10px 30px -8px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.2);
+    --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='night'] {
+  --surface: var(--night);
+  --surface-raised: var(--night-raised);
+  --text: var(--snow);
+  --text-muted: var(--frost);
+  --heading: var(--snow);
+  --border: #2a3a52;
+  --border-control: #6e819a;
+  --accent: var(--mandarin);
+  --on-accent: var(--night);
+  --focus: var(--mandarin);
+  --success: #7fbf96;
+  --warning: var(--garland);
+  --danger: #e07a8a;
+  --chrome: var(--night-raised);
+  --on-chrome: var(--snow);
+  --grain-opacity: 0.02;
+  --shadow-paper: 0 1px 0 rgb(0 0 0 / 0.2), 0 6px 16px -8px rgb(0 0 0 / 0.5);
+  --shadow-lifted: 0 14px 28px -12px rgb(0 0 0 / 0.6);
+  --fill: rgb(169 182 198 / 0.14);
+  --fill-strong: rgb(169 182 198 / 0.22);
+  --separator: rgb(169 182 198 / 0.16);
+  --accent-tint: color-mix(in srgb, var(--mandarin) 16%, transparent);
+  --glass: rgb(23 38 60 / 0.6);
+  --glass-strong: rgb(23 38 60 / 0.85);
+  --glass-edge: rgb(255 255 255 / 0.14);
+  --glass-shadow: 0 10px 30px -8px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.2);
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03);
+  color-scheme: dark;
+}
+
+/* На десктопе нижней панели нет — и места под неё не нужно */
+@media (min-width: 1024px) {
+  :root {
+    --tabbar-space: 0px;
+  }
+}

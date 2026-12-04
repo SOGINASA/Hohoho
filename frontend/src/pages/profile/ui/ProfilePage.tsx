@@ -1,0 +1,62 @@
+import { useSessionQuery } from '@/entities/session';
+import { NotificationSettings } from '@/features/configure-notifications';
+import { DeleteAccountDialog } from '@/features/delete-account';
+import { AvatarPicker, ProfileForm } from '@/features/edit-profile';
+import { SignOutButton } from '@/features/sign-out';
+import { useDocumentTitle } from '@/shared/lib/document-title';
+import { usePreferences } from '@/shared/lib/preferences';
+import { Avatar } from '@/shared/ui/avatar';
+import { List, ListItem } from '@/shared/ui/list';
+import { PageContainer, PageHeader } from '@/shared/ui/page';
+import { Switch } from '@/shared/ui/switch';
+
+function SnowToggle() {
+  const snow = usePreferences((state) => state.snow);
+  const setSnow = usePreferences((state) => state.setSnow);
+  return (
+    <List
+      header="На этом устройстве"
+      footer="Снег идёт только в день жеребьёвки и в день вручения, и только у тебя."
+    >
+      <ListItem
+        icon="snowflake"
+        tint="night"
+        title="Снег"
+        trailing={<Switch checked={snow} onChange={setSnow} label="Снег" />}
+      />
+    </List>
+  );
+}
+
+export function ProfilePage() {
+  const { data } = useSessionQuery();
+  useDocumentTitle(['Профиль']);
+  if (!data) return null;
+  const user = data.user;
+
+  return (
+    <PageContainer>
+      <PageHeader title="Профиль" />
+      <div className="flex flex-col gap-7">
+        {/* Карточка как «Apple ID» в Настройках */}
+        <div className="flex items-center gap-4 rounded-[var(--radius-card)] bg-raised p-4 shadow-card">
+          <Avatar name={user.displayName} ornament={user.avatarOrnament} src={user.avatarUrl} size="lg" />
+          <div className="min-w-0">
+            <p className="truncate font-display text-[22px] leading-7 font-semibold text-heading">
+              {user.displayName}
+            </p>
+            {user.email && <p className="truncate text-[15px] text-muted">{user.email}</p>}
+          </div>
+        </div>
+        <ProfileForm key={user.displayName} initialName={user.displayName} />
+        <AvatarPicker name={user.displayName} current={user.avatarOrnament} photoUrl={user.avatarUrl} />
+        <NotificationSettings current={user.notificationChannel} />
+        <SnowToggle />
+        <List header="Аккаунт" footer="Храним только имя, почту и аватар. Телефон и адрес не спрашиваем.">
+          <SignOutButton asRow />
+          <DeleteAccountDialog asRow />
+        </List>
+      </div>
+    </PageContainer>
+  );
+}

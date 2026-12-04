@@ -1,0 +1,1 @@
+export { chipClass } from './chip';
