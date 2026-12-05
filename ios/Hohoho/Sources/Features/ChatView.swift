@@ -28,7 +28,7 @@ struct ChatView: View {
                     LazyVStack(spacing: 6) {
                         if messages.isEmpty, let current {
                             EmptyStateView(
-                                illustration: nil, title: "Пока тихо",
+                                illustration: "ill-empty-chat", title: "Пока тихо",
                                 text: current.myRole == .giver
                                     ? "Спроси про размер или цвет — получатель не узнает, что это ты."
                                     : "Напиши Санте, если хочешь подсказать что-то ещё."

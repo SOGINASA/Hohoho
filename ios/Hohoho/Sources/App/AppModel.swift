@@ -23,6 +23,7 @@ final class AppModel {
     private(set) var groupsRevision = 0
 
     let toasts = ToastCenter()
+    let notifications = NotificationsModel()
     private(set) var confettiBurst = 0
 
     init() {
@@ -91,11 +92,17 @@ final class AppModel {
     func update(user: User) { self.user = user }
 
     func signOut() {
+        let api = self.api
+        Task {
+            // Пока токены живы — отвязываем телефон от пушей этого аккаунта
+            await DeviceNotifier.unregister(api: api)
+        }
         finishSignOut()
         toasts.show("Ты вышел из аккаунта")
     }
 
     private func finishSignOut() {
+        notifications.reset()
         api.clearTokens()
         user = nil
         tab = .groups
@@ -142,6 +149,21 @@ final class AppModel {
         pendingJoinCode = code.uppercased()
         if phase == .signedIn { tab = .join }
         else { toasts.show("Войди, и сразу откроем приглашение") }
+    }
+
+    /// Нажали на уведомление: /groups/<id> или /groups/<id>/chat (путь или полная ссылка с сервера)
+    func openNotification(_ raw: String?) {
+        guard phase == .signedIn, let raw else { return }
+        let parts = (URL(string: raw)?.pathComponents ?? raw.split(separator: "/").map(String.init))
+            .filter { $0 != "/" && !$0.isEmpty }
+        guard let index = parts.firstIndex(of: "groups"), parts.indices.contains(index + 1) else { return }
+        let groupId = parts[index + 1]
+        let chat = parts.indices.contains(index + 2) && parts[index + 2] == "chat"
+        Task {
+            guard let group = try? await api.group(groupId) else { return }
+            tab = .groups
+            groupsPath = chat ? [.group(group), .chat(group)] : [.group(group)]
+        }
     }
 
     // MARK: Приятные моменты

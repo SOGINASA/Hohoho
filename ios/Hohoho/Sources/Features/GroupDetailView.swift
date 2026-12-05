@@ -19,6 +19,7 @@ struct GroupDetailView: View {
             VStack(alignment: .leading, spacing: 18) {
                 header.appearRise()
                 datesCard.appearRise(delay: 0.04)
+                if !drawn { beforeDrawCard.appearRise(delay: 0.08) }
                 if drawn {
                     recipientCard.appearRise(delay: 0.08)
                     if let gifts { giftsCard(gifts).appearRise(delay: 0.12) }
@@ -81,6 +82,12 @@ struct GroupDetailView: View {
                 Label(plural(group.memberCount, "участник", "участника", "участников"), systemImage: "person.2")
             }
             .font(.subheadline).foregroundStyle(Palette.muted)
+            if group.phase == .gathering {
+                HStack(spacing: 8) {
+                    Text("Код приглашения").font(.subheadline).foregroundStyle(Palette.muted)
+                    CopyCodeChip(code: group.inviteCode)
+                }
+            }
         }
         .padding(.top, 4)
     }
@@ -103,6 +110,24 @@ struct GroupDetailView: View {
                 .font(.footnote).foregroundStyle(done ? Palette.success : Palette.accent)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    // MARK: До жеребьёвки
+
+    private var beforeDrawCard: some View {
+        HStack(spacing: 14) {
+            Illustration("ill-before-draw").frame(width: 76)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Бумажки ещё в шапке").font(.display(19)).foregroundStyle(Palette.heading)
+                Text(group.myWishlistFilled
+                     ? "Жеребьёвка \(DateText.relativeDays(group.drawDate, timezone: group.timezone)). Вишлист готов — Санте будет проще."
+                     : "Жеребьёвка \(DateText.relativeDays(group.drawDate, timezone: group.timezone)). Пока заполни вишлист.")
+                    .font(.subheadline).foregroundStyle(Palette.muted)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .card()
     }
 
     // MARK: Кому дарю
@@ -296,6 +321,7 @@ struct ThanksSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    Illustration("ill-gift-received").frame(width: 150).frame(maxWidth: .infinity)
                     Text("Санта не узнает, что ты знаешь, кто он. Но спасибо получит.")
                         .foregroundStyle(Palette.muted)
                     TextField("Шарф идеальный, ношу не снимая!", text: $text, axis: .vertical)

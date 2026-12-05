@@ -51,18 +51,26 @@ def after_quiet_hours(moment, tz_name):
 
 
 def notify(user, group, kind, text=None, dedupe_key=None, send_after=None):
-    """Поставить уведомление в очередь. Коммит — на вызывающей стороне."""
-    if user is None or not user.is_active or user.notification_channel == 'none':
+    """
+    Поставить уведомление в очередь. Коммит — на вызывающей стороне.
+    Оно же попадает в центр уведомлений в приложении. Если человек выбрал «не присылать»,
+    запись остаётся только в центре: рассылать её некуда.
+    """
+    if user is None or not user.is_active:
         return
     if dedupe_key and Notification.query.filter_by(dedupe_key=dedupe_key).first():
         return
+    silent = user.notification_channel == 'none'
+    when = send_after or utcnow()
     db.session.add(Notification(
         user_id=user.id,
         group_id=group.id,
         kind=kind,
         text=text or TEXTS[kind],
         dedupe_key=dedupe_key,
-        send_after=after_quiet_hours(send_after or utcnow(), group.timezone),
+        # В центре событие видно с send_after: тихие часы его не прячут, задержка Санты — прячет
+        send_after=when if silent else after_quiet_hours(when, group.timezone),
+        sent_at=utcnow() if silent else None,
     ))
 
 
@@ -151,6 +159,13 @@ def deliver_due():
 def _send(user, text, events=()):
     if user is None or not user.is_active:
         return
+    # Пуш на устройства, где человек разрешил уведомления. Сбой пуша не мешает почте и Telegram.
+    try:
+        from services import push
+        push.send_to_user(user, text, events)
+    except Exception as error:
+        db.session.rollback()
+        log.warning('Пуш пользователю %s не отправлен: %s', user.id, error)
     link = current_app.config.get('PUBLIC_APP_URL')
     body = f'{text}\n\n{link}' if link else text
     channel = user.notification_channel

@@ -1,4 +1,5 @@
 import { GroupCard, type Group } from '@/entities/group';
+import { CopyInviteCodeButton } from '@/features/invite-members';
 import { paths } from '@/shared/routes';
 
 export function GroupsList({ groups }: { groups: Group[] }) {
@@ -9,7 +10,13 @@ export function GroupsList({ groups }: { groups: Group[] }) {
       <ul className="stagger flex flex-col gap-4">
         {active.map((group) => (
           <li key={group.id}>
-            <GroupCard group={group} to={paths.group(group.id)} />
+            <GroupCard
+              group={group}
+              to={paths.group(group.id)}
+              action={
+                group.phase === 'gathering' ? <CopyInviteCodeButton code={group.inviteCode} /> : undefined
+              }
+            />
           </li>
         ))}
       </ul>

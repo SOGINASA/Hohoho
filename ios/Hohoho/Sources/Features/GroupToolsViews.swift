@@ -134,10 +134,7 @@ struct DrawView: View {
         List {
             Section {
                 VStack(spacing: 12) {
-                    Illustration("ill-draw-hat")
-                        .frame(width: 150)
-                        .rotationEffect(.degrees(shake ? 8 : 0))
-                        .animation(shake ? .easeInOut(duration: 0.12).repeatForever(autoreverses: true) : .default, value: shake)
+                    DrawingHat(active: shake).frame(width: 150, height: 150)
                     Text(ready ? "Можно тянуть бумажки" : "Нужно хотя бы трое")
                         .font(.display(24)).foregroundStyle(Palette.heading)
                     Text(ready
@@ -233,6 +230,32 @@ struct DrawView: View {
         } catch {
             withAnimation { failure = error.userMessage() }
             Haptics.error()
+        }
+    }
+}
+
+/// Шапка из слоёв: пока идёт жеребьёвка, она трясётся и из неё вылетают бумажки
+private struct DrawingHat: View {
+    var active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(paused: !active || reduceMotion)) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            ZStack {
+                if active && !reduceMotion {
+                    ForEach(0..<3, id: \.self) { index in
+                        let phase = (t / 1.2 + Double(index) / 3).truncatingRemainder(dividingBy: 1)
+                        Illustration("ill-draw-note")
+                            .frame(width: 36)
+                            .rotationEffect(.degrees(phase * 22.0 * (index == 1 ? -1.0 : 1.0)))
+                            .offset(x: CGFloat(index - 1) * 34 * CGFloat(phase), y: -10 - 70 * CGFloat(phase))
+                            .opacity(phase < 0.2 ? phase * 5 : 1 - phase)
+                    }
+                }
+                Illustration(active ? "ill-draw-hat-base" : "ill-draw-hat")
+                    .rotationEffect(.degrees(active && !reduceMotion ? sin(t * 20) * 6 : 0), anchor: .bottom)
+            }
         }
     }
 }

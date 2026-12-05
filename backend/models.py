@@ -338,3 +338,32 @@ class Notification(db.Model):
     sent_at = db.Column(UTCDateTime, index=True)
     attempts = db.Column(db.Integer, nullable=False, default=0)
     created_at = db.Column(UTCDateTime, default=utcnow)
+
+
+class NotificationRead(db.Model):
+    """Докуда человек дочитал центр уведомлений: id последнего увиденного уведомления."""
+    __tablename__ = 'notification_reads'
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    last_seen_id = db.Column(db.Integer, nullable=False, default=0)
+
+
+class PushSubscription(db.Model):
+    """
+    Устройство, куда слать пуш. Веб — подписка Web Push (endpoint и ключи браузера),
+    iOS — токен APNs. Человек сам разрешает уведомления на каждом устройстве.
+    """
+    __tablename__ = 'push_subscriptions'
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    platform = db.Column(db.String(10), nullable=False)
+    endpoint = db.Column(db.String(1000), nullable=False, unique=True)
+    p256dh = db.Column(db.String(200))
+    auth = db.Column(db.String(100))
+    created_at = db.Column(UTCDateTime, default=utcnow)
+
+
+class AppSetting(db.Model):
+    """Служебные значения, которые сервер создаёт сам: например, ключи VAPID для веб-пуша."""
+    __tablename__ = 'app_settings'
+    key = db.Column(db.String(50), primary_key=True)
+    value = db.Column(db.Text, nullable=False)

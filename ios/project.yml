@@ -23,6 +23,9 @@ targets:
       path: Hohoho/Info.plist
       properties:
         CFBundleDisplayName: Hohoho
+        # Версию подставляет сборка (в CI — номер запуска)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: ru
         LSApplicationCategoryType: public.app-category.lifestyle
         UILaunchScreen:
@@ -38,6 +41,9 @@ targets:
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         ITSAppUsesNonExemptEncryption: false
+        # Фоновая проверка новых событий для уведомлений
+        UIBackgroundModes: [fetch, remote-notification]
+        BGTaskSchedulerPermittedIdentifiers: [kz.hohoho.app.refresh]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: kz.hohoho.app

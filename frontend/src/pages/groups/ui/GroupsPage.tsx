@@ -9,6 +9,7 @@ import { PageContainer, PageHeader } from '@/shared/ui/page';
 import { SkeletonList } from '@/shared/ui/skeleton';
 import { GroupsEmptyState } from './GroupsEmptyState';
 import { GroupsList } from './GroupsList';
+import { NotificationCenter } from './NotificationCenter';
 
 export function GroupsPage() {
   const groups = useGroupsQuery();
@@ -19,16 +20,19 @@ export function GroupsPage() {
       <PageHeader
         title="Мои группы"
         action={
-          groups.data?.length ? (
-            <div className="flex gap-2">
-              <ButtonLink to={paths.newGroup} size="sm">
-                <Icon name="plus" size={18} /> Создать
-              </ButtonLink>
-              <ButtonLink to={paths.join()} size="sm" variant="secondary">
-                У меня код
-              </ButtonLink>
-            </div>
-          ) : null
+          <div className="flex items-center gap-2">
+            {groups.data?.length ? (
+              <>
+                <ButtonLink to={paths.newGroup} size="sm">
+                  <Icon name="plus" size={18} /> Создать
+                </ButtonLink>
+                <ButtonLink to={paths.join()} size="sm" variant="secondary">
+                  У меня код
+                </ButtonLink>
+              </>
+            ) : null}
+            <NotificationCenter />
+          </div>
         }
       />
       {groups.isPending && <SkeletonList rows={3} />}

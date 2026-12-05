@@ -57,6 +57,10 @@ struct MockHandlers {
                     ? .noContent : .fail(403, "Напоминать может только организатор", "forbidden")
             }
 
+        case ("GET", 1) where p == ["notifications"]: return notificationsList()
+        case ("POST", 2) where p == ["notifications", "read"]: return notificationsRead()
+        case ("GET", 2) where p == ["push", "config"]: return .json(["web_public_key": NSNull(), "apns": false])
+
         case ("GET", 3) where p[0] == "conversations" && p[2] == "messages": return messages(p[1])
         case ("POST", 3) where p[0] == "conversations" && p[2] == "messages": return sendMessage(p[1])
         case ("POST", 3) where p[0] == "conversations" && p[2] == "read": return markRead(p[1])
@@ -217,6 +221,60 @@ struct MockHandlers {
               let user = db.users.first(where: { $0.id == String(header.dropFirst("Bearer mock-refresh.".count)) })
         else { return .fail(401, "Сессия истекла") }
         return .json(["access_token": tokens(user)["access_token"]!])
+    }
+
+    // MARK: Центр уведомлений
+
+    /// Мок не хранит события — собирает их из состояния групп. id стабильны между запусками.
+    private func notificationEvents(for meId: String) -> [[String: Any]] {
+        func stableId(_ text: String) -> Int {
+            text.unicodeScalars.reduce(7) { ($0 &* 31 &+ Int($1.value)) % 1_000_000_007 }
+        }
+        var events: [(Date, [String: Any])] = []
+        for group in db.groups where group.memberIds.contains(meId) {
+            let base: [String: Any] = ["group_id": group.id, "group_name": group.name]
+            if let assignments = group.assignments {
+                events.append((group.drawAt, base.merging([
+                    "id": stableId("draw:\(group.id):\(meId)"), "kind": "draw",
+                    "text": "Жеребьёвка прошла. Открой приложение и узнай, кому даришь.",
+                    "created_at": iso(group.drawAt),
+                ]) { $1 }))
+                if let recipient = assignments[meId], group.thanks[recipient] != nil {
+                    let at = min(now, group.exchangeAt)
+                    events.append((at, base.merging([
+                        "id": stableId("thanks:\(group.id):\(meId)"), "kind": "thanks",
+                        "text": "Тебе сказали спасибо за подарок.", "created_at": iso(at),
+                    ]) { $1 }))
+                }
+            } else if (db.wishlists["\(group.id):\(meId)"]?.items.isEmpty ?? true) {
+                let at = now.addingTimeInterval(-3 * 3600)
+                events.append((at, base.merging([
+                    "id": stableId("nudge:\(group.id):\(meId)"), "kind": "nudge",
+                    "text": "Напоминание: заполни вишлист, чтобы Санте было проще.", "created_at": iso(at),
+                ]) { $1 }))
+            }
+        }
+        return events.sorted { $0.0 > $1.0 }.map(\.1)
+    }
+
+    private func notificationsList() -> MockResponse {
+        guard let me = viewer else { return .fail(401, "Нужно войти") }
+        let seen = Set(db.notificationsSeen?[me.id] ?? [])
+        let items = notificationEvents(for: me.id).map { event -> [String: Any] in
+            var item = event
+            item["unread"] = !seen.contains(event["id"] as? Int ?? 0)
+            return item
+        }
+        let unread = items.filter { $0["unread"] as? Bool == true }.count
+        return .json(["notifications": items, "unread_count": unread])
+    }
+
+    private mutating func notificationsRead() -> MockResponse {
+        guard let me = viewer else { return .fail(401, "Нужно войти") }
+        var seen = db.notificationsSeen ?? [:]
+        seen[me.id] = notificationEvents(for: me.id).compactMap { $0["id"] as? Int }
+        db.notificationsSeen = seen
+        return .noContent
     }
 
     private mutating func me() -> MockResponse {

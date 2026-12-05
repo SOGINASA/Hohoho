@@ -1,5 +1,6 @@
 package kz.hohoho.app
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -42,6 +43,7 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
     private lateinit var progress: ProgressBar
     private lateinit var offline: View
+    private lateinit var splash: View
 
     private var fileCallback: ValueCallback<Array<Uri>>? = null
 
@@ -65,6 +67,7 @@ class MainActivity : Activity() {
         getSystemService(ConnectivityManager::class.java)?.registerDefaultNetworkCallback(networkCallback)
 
         if (savedInstanceState != null) {
+            splash.visibility = View.GONE
             webView.restoreState(savedInstanceState)
         } else {
             webView.loadUrl(startUrl(intent))
@@ -130,10 +133,12 @@ class MainActivity : Activity() {
         }
 
         offline = buildOfflineView()
+        splash = buildSplashView()
 
         root.addView(webView)
         root.addView(progress)
         root.addView(offline)
+        root.addView(splash)
         setContentView(root)
 
         // Android 15 рисует под системными панелями: отступаем на их высоту и на клавиатуру
@@ -150,6 +155,49 @@ class MainActivity : Activity() {
             }
             insets
         }
+    }
+
+    /** Лого, пока сайт грузится в первый раз: вместо пустого экрана */
+    private fun buildSplashView(): View = LinearLayout(this).apply {
+        layoutParams = FrameLayout.LayoutParams(MATCH, MATCH)
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        setBackgroundColor(getColor(R.color.surface))
+        isClickable = true
+
+        addView(android.widget.ImageView(context).apply {
+            setImageResource(R.drawable.logo_mark)
+            layoutParams = LinearLayout.LayoutParams(dp(88), dp(88))
+            elevation = dp(6).toFloat()
+            outlineProvider = object : android.view.ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: android.graphics.Outline) {
+                    outline.setRoundRect(0, 0, view.width, view.height, view.width * 0.227f)
+                }
+            }
+        })
+        addView(TextView(context).apply {
+            text = getString(R.string.app_name)
+            textSize = 26f
+            setTextColor(getColor(R.color.text))
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(16), 0, 0)
+        })
+        // Знак мягко «дышит», пока ждём
+        getChildAt(0).animate().scaleX(1.06f).scaleY(1.06f).setDuration(700).withEndAction(object : Runnable {
+            override fun run() {
+                val mark = getChildAt(0)
+                if (visibility != View.VISIBLE) return
+                val grow = mark.scaleX < 1.03f
+                mark.animate().scaleX(if (grow) 1.06f else 1f).scaleY(if (grow) 1.06f else 1f)
+                    .setDuration(700).withEndAction(this).start()
+            }
+        }).start()
+    }
+
+    private fun hideSplash() {
+        if (splash.visibility != View.VISIBLE) return
+        splash.animate().alpha(0f).setDuration(260).withEndAction { splash.visibility = View.GONE }.start()
     }
 
     private fun buildOfflineView(): View = LinearLayout(this).apply {
@@ -236,12 +284,16 @@ class MainActivity : Activity() {
 
             override fun onPageFinished(view: WebView, url: String?) {
                 progress.visibility = View.GONE
+                hideSplash()
                 // В WebView нет navigator.share — отдаём системному «Поделиться»
                 view.evaluateJavascript(SHARE_POLYFILL, null)
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-                if (request.isForMainFrame) offline.visibility = View.VISIBLE
+                if (request.isForMainFrame) {
+                    offline.visibility = View.VISIBLE
+                    hideSplash()
+                }
             }
         }
 
@@ -322,6 +374,62 @@ class MainActivity : Activity() {
             }
             runOnUiThread { startActivity(Intent.createChooser(send, title ?: getString(R.string.app_name))) }
         }
+
+        // MARK: Уведомления (см. Notifications.kt и shared/lib/push на сайте)
+
+        @JavascriptInterface
+        fun pushState(): String = PushSettings.state(this@MainActivity)
+
+        /** Человек нажал «включить» на сайте. Системный запрос разрешения — только здесь. */
+        @JavascriptInterface
+        fun enablePush(refreshToken: String?) {
+            if (refreshToken.isNullOrBlank()) return
+            val context = this@MainActivity
+            PushSettings.enable(context, refreshToken)
+            runOnUiThread {
+                if (PushSettings.permissionGranted(context)) {
+                    pushEnabled()
+                } else if (Build.VERSION.SDK_INT >= 33) {
+                    PushSettings.markAsked(context)
+                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFY_REQUEST)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun disablePush() {
+            PushSettings.disable(this@MainActivity)
+            NotificationPoller.cancel(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun signedOut() = PushSettings.signedOut(this@MainActivity)
+
+        /** «Прислать проверочное»: показываем сразу, без сервера — проверяем канал и разрешение */
+        @JavascriptInterface
+        fun testPush(): Boolean = NotificationPoller.showTest(this@MainActivity)
+    }
+
+    private fun pushEnabled() {
+        NotificationPoller.ensureChannel(this)
+        NotificationPoller.schedule(this)
+        // Первый проход сразу: запомнить, что уже было, чтобы потом показывать только новое
+        Thread { NotificationPoller.poll(applicationContext) }.start()
+        reportPushState()
+    }
+
+    private fun reportPushState() {
+        val state = PushSettings.state(this)
+        webView.evaluateJavascript(
+            "window.dispatchEvent(new CustomEvent('hohoho-push-state', { detail: '$state' }))", null,
+        )
+    }
+
+    @Deprecated("Activity API")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != NOTIFY_REQUEST) return
+        if (PushSettings.permissionGranted(this)) pushEnabled() else reportPushState()
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
@@ -330,6 +438,7 @@ class MainActivity : Activity() {
         private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         private const val FILE_REQUEST = 41
 
+        private const val NOTIFY_REQUEST = 43
         private const val SHARE_POLYFILL = """
             (function () {
               if (!window.HohohoAndroid) return;

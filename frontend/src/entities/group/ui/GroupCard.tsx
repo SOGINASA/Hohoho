@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { daysUntil } from '@/shared/lib/date';
 import { plural } from '@/shared/lib/plural';
@@ -6,15 +7,18 @@ import type { Group } from '../model/group.types';
 import { GroupBudget } from './GroupBudget';
 import { GroupPhaseBadge } from './GroupPhaseBadge';
 
-/** Карточка-билет: слева содержимое, справа отрывной корешок с днями до вручения */
-export function GroupCard({ group, to }: { group: Group; to: string }) {
+/**
+ * Карточка-билет: слева содержимое, справа отрывной корешок с днями до вручения.
+ * Ссылка растянута на всю карточку через ::after, поэтому кнопка в action не вложена в ссылку.
+ */
+export function GroupCard({ group, to, action }: { group: Group; to: string; action?: ReactNode }) {
   const days = daysUntil(group.exchangeAt, group.timezone);
   const archived = group.phase === 'archived';
   return (
-    <Link
-      to={to}
+    <div
       className={cn(
-        'block rounded-[var(--radius-ticket)] drop-shadow-[0_6px_8px_rgb(42_35_32/0.16)] transition-transform duration-200 hover:-translate-y-0.5',
+        'relative rounded-[var(--radius-ticket)] drop-shadow-[0_6px_8px_rgb(42_35_32/0.16)] transition-transform duration-200 hover:-translate-y-0.5',
+        'has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-[var(--focus)]',
         archived && 'opacity-70 saturate-50',
       )}
     >
@@ -26,12 +30,15 @@ export function GroupCard({ group, to }: { group: Group; to: string }) {
             {group.isOrganizer && <span className="caps text-muted">организатор</span>}
           </div>
           <h3 className="truncate text-[22px] leading-7" title={group.name}>
-            {group.name}
+            <Link to={to} className="outline-none after:absolute after:inset-0 after:content-['']">
+              {group.name}
+            </Link>
           </h3>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
             <GroupBudget budget={group.budget} />
             <span>{plural(group.memberCount, ['участник', 'участника', 'участников'])}</span>
           </p>
+          {action && <div className="relative z-10 -mb-1 flex">{action}</div>}
         </div>
         <div className="flex w-24 shrink-0 flex-col items-center justify-center border-l-2 border-dashed border-line px-2 pr-4 text-center">
           {days > 0 ? (
@@ -50,6 +57,6 @@ export function GroupCard({ group, to }: { group: Group; to: string }) {
           )}
         </div>
       </div>
-    </Link>
+    </div>
   );
 }

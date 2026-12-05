@@ -3,6 +3,7 @@
     <color name="surface">#F2EBDF</color>
     <color name="text">#2A2320</color>
     <color name="muted">#6B5F55</color>
+    <color name="brand_pine">#1F3D2B</color>
     <color name="accent">#AD440E</color>
 
     <style name="Theme.Hohoho" parent="android:Theme.Material.Light.NoActionBar">

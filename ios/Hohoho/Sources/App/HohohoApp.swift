@@ -2,7 +2,9 @@ import SwiftUI
 
 @main
 struct HohohoApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var app = AppModel()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -10,6 +12,12 @@ struct HohohoApp: App {
                 .environment(app)
                 .tint(Palette.accent)
                 .onOpenURL { app.open(url: $0) }
+                .onAppear { delegate.app = app }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background, app.phase == .signedIn, app.notifications.deviceEnabled {
+                DeviceNotifier.scheduleRefresh()
+            }
         }
     }
 }
@@ -39,7 +47,8 @@ struct RootView: View {
 private struct LaunchView: View {
     var body: some View {
         VStack(spacing: 16) {
-            Illustration("ill-draw-hat").frame(width: 120)
+            Image("LogoMark").resizable().frame(width: 96, height: 96)
+                .shadow(color: .black.opacity(0.12), radius: 16, y: 8)
             ProgressView()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -65,5 +74,18 @@ struct MainTabView: View {
             }
         }
         .onChange(of: app.tab) { Haptics.selection() }
+        .task(id: app.api.baseURL) { await pollNotifications() }
+    }
+
+    /// Пока приложение на экране — колокольчик и баннеры обновляются раз в минуту
+    private func pollNotifications() async {
+        await app.notifications.refresh(api: app.api)
+        if app.notifications.deviceEnabled {
+            await DeviceNotifier.registerRemoteIfAvailable(api: app.api)
+        }
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(60))
+            await app.notifications.refresh(api: app.api)
+        }
     }
 }

@@ -95,6 +95,8 @@ struct MockData: Codable {
     var users: [MUser]
     var groups: [MGroup]
     var wishlists: [String: MWishlist]
+    /// Центр уведомлений: какие события человек уже видел
+    var notificationsSeen: [String: [Int]]? = nil
 }
 
 enum MockIDs {

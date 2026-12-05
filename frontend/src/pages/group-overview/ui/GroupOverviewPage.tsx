@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router';
 import { GroupBudget, GroupPhaseBadge, useGroupQuery } from '@/entities/group';
+import { CopyInviteCodeButton } from '@/features/invite-members';
 import { useDocumentTitle } from '@/shared/lib/document-title';
 import { plural } from '@/shared/lib/plural';
 import { paths } from '@/shared/routes';
@@ -18,6 +19,15 @@ export function GroupOverviewPage() {
   if (!group) return null;
 
   const gathering = group.phase === 'gathering';
+  const codeRow = (
+    <ListItem
+      icon="copy"
+      tint="foil"
+      title="Код приглашения"
+      subtitle="Друзья вводят его в «У меня код»"
+      trailing={<CopyInviteCodeButton code={group.inviteCode} />}
+    />
+  );
 
   return (
     <PageContainer>
@@ -58,8 +68,9 @@ export function GroupOverviewPage() {
               icon="plus"
               tint="accent"
               title="Позвать людей"
-              subtitle={`Ссылка или код ${group.inviteCode}`}
+              subtitle="Ссылка для мессенджера и напоминания"
             />
+            {codeRow}
             <ListItem
               to={paths.draw(group.id)}
               icon="hat"
@@ -69,6 +80,8 @@ export function GroupOverviewPage() {
             />
           </List>
         )}
+
+        {gathering && !group.isOrganizer && <List header="Пока собираемся">{codeRow}</List>}
 
         {gathering && !group.isOrganizer && (
           <p className="text-muted">

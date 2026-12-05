@@ -5,6 +5,7 @@ import { giftAssessmentHandlers } from './gift-assessment';
 import { giftsHandlers } from './gifts';
 import { groupsHandlers } from './groups';
 import { linkPreviewHandlers } from './link-preview';
+import { notificationsHandlers } from './notifications';
 import { revealHandlers } from './reveal';
 import { telegramHandlers } from './telegram';
 import { wishlistHandlers } from './wishlist';
@@ -21,6 +22,7 @@ export const handlers = [
   ...giftAssessmentHandlers,
   ...revealHandlers,
   ...linkPreviewHandlers,
+  ...notificationsHandlers,
 ];
 
 export {
@@ -34,4 +36,5 @@ export {
   revealHandlers,
   telegramHandlers,
   linkPreviewHandlers,
+  notificationsHandlers,
 };

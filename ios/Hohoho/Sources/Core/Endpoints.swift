@@ -23,6 +23,7 @@ private struct PairsBox: Decodable { var pairs: [RevealPair] }
 private struct PreviewBox: Decodable { var preview: LinkPreview }
 private struct AssessmentBox: Decodable { var assessment: Assessment }
 private struct Ignored: Decodable {}
+private struct PushConfig: Decodable { var apns: Bool? }
 
 struct GroupInput: Encodable {
     var name: String?
@@ -240,5 +241,28 @@ extension APIClient {
             "POST", "/groups/\(groupId)/gift-assessment", body: .json(["kind": kind, "value": value]),
             as: AssessmentBox.self
         ).assessment
+    }
+
+    // MARK: Центр уведомлений и пуш
+
+    func notifications() async throws -> NotificationFeed {
+        try await send("GET", "/notifications", as: NotificationFeed.self)
+    }
+
+    func markNotificationsRead() async throws {
+        try await perform("POST", "/notifications/read")
+    }
+
+    /// Сервер умеет слать через APNs (на нём лежит ключ .p8)
+    func apnsAvailable() async -> Bool {
+        (try? await send("GET", "/push/config", as: PushConfig.self).apns) ?? false
+    }
+
+    func registerDevice(token: String) async throws {
+        try await perform("POST", "/push/subscriptions", body: .json(["platform": "ios", "token": token]))
+    }
+
+    func unregisterDevice(token: String) async throws {
+        try await perform("DELETE", "/push/subscriptions", body: .json(["token": token]))
     }
 }

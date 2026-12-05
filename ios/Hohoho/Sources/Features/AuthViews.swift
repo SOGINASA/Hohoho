@@ -5,18 +5,20 @@ struct AuthFlowView: View {
     @Environment(AppModel.self) private var app
     @State private var mode: Mode = .signIn
     @State private var showServer = false
+    @Environment(\.colorScheme) private var colorScheme
 
     enum Mode { case signIn, signUp }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                Illustration("ill-welcome-mobile", fill: true)
+                // Ночью — окно и ветка с игрушками вместо стола
+                Illustration(colorScheme == .dark ? "ill-night-mobile" : "ill-welcome-mobile", fill: true)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 340)
+                    .frame(height: 340, alignment: colorScheme == .dark ? .top : .center)
                     .clipped()
                 VStack(alignment: .leading, spacing: 22) {
-                    Text("Hohoho").font(.display(22)).foregroundStyle(Palette.heading)
+                    LogoView(size: 30)
                     VStack(alignment: .leading, spacing: 10) {
                         Text(mode == .signIn ? "Тайный Санта без бумажек и спойлеров" : "Регистрация")
                             .font(.display(30)).foregroundStyle(Palette.heading)

@@ -316,3 +316,36 @@ struct Assessment: Codable {
     var reasons: [AssessmentReason]
     var limitations: String?
 }
+
+// MARK: Центр уведомлений
+
+struct AppNotification: Codable, Identifiable, Equatable {
+    var id: Int
+    var kind: String
+    var text: String
+    var groupId: String?
+    var groupName: String?
+    var createdAt: String
+    var unread: Bool
+
+    var date: Date { DateParsing.parse(createdAt) ?? .now }
+
+    var systemImage: String {
+        switch kind {
+        case "draw": "hat.widebrim"
+        case "draw_failed": "exclamationmark.triangle"
+        case "message_from_santa", "message_from_recipient": "bubble.left.and.bubble.right"
+        case "nudge": "list.bullet.rectangle"
+        case "thanks": "gift"
+        case "exchange": "calendar"
+        default: "bell"
+        }
+    }
+
+    var opensChat: Bool { kind.hasPrefix("message_") }
+}
+
+struct NotificationFeed: Codable, Equatable {
+    var notifications: [AppNotification]
+    var unreadCount: Int
+}

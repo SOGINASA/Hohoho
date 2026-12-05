@@ -52,6 +52,9 @@ struct GroupsRootView: View {
             content
                 .navigationTitle("Группы")
                 .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        NotificationsBellButton()
+                    }
                     ToolbarItem(placement: .primaryAction) {
                         Button { creating = true } label: { Image(systemName: "plus") }
                             .accessibilityLabel("Создать группу")
@@ -98,6 +101,12 @@ struct GroupsRootView: View {
                     ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
                         NavigationLink(value: GroupRoute.group(group)) { GroupCard(group: group) }
                             .buttonStyle(PressableCardStyle())
+                            // Кнопка поверх карточки, а не внутри ссылки — иначе нажатие откроет группу
+                            .overlay(alignment: .bottomTrailing) {
+                                if group.phase == .gathering {
+                                    CopyCodeChip(code: group.inviteCode).padding(14)
+                                }
+                            }
                             .appearRise(delay: Double(index) * 0.05)
                     }
                 }
@@ -142,7 +151,12 @@ struct GroupCard: View {
                 Text(hint.text).font(.subheadline.weight(.medium)).foregroundStyle(Palette.text)
                     .multilineTextAlignment(.leading)
                 Spacer()
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+                if group.phase == .gathering {
+                    // Место под кнопку кода, которая лежит поверх карточки
+                    Color.clear.frame(width: 104, height: 1)
+                } else {
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+                }
             }
         }
         .padding(18)
@@ -154,7 +168,7 @@ struct GroupCard: View {
         case .gathering where !group.myWishlistFilled:
             ("square.and.pencil", "Заполни вишлист, Санте будет проще", Palette.accent)
         case .gathering:
-            ("calendar", "Жеребьёвка \(DateText.relativeDays(group.drawDate, timezone: group.timezone)) · \(DateText.short(group.drawDate))", Palette.pine)
+            ("calendar", "Жеребьёвка \(DateText.relativeDays(group.drawDate, timezone: group.timezone)) · \(DateText.short(group.drawDate))", Palette.success)
         case .drawn:
             ("gift", "Вручение \(DateText.relativeDays(group.exchangeDate, timezone: group.timezone)) · \(DateText.short(group.exchangeDate))", Palette.accent)
         case .exchanged, .archived:

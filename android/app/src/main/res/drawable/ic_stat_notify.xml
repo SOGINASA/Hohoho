@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Значок в строке состояния: варежка, одноцветная (цвет задаёт система) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="580"
+    android:viewportHeight="580">
+    <group android:translateX="-245" android:translateY="-200">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M330,607 C309,582 291,507 300,429 C310,335 374,235 464,216 C536,200 597,228 627,278 C656,323 650,383 634,451 L682,408 C716,378 754,396 767,429 C781,461 764,490 739,515 L658,607 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M337,624 H648 C676,624 686,662 686,699 C686,739 656,766 615,766 H354 C316,766 299,741 299,701 C299,669 313,632 337,624 Z" />
+    </group>
+</vector>

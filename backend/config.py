@@ -73,6 +73,17 @@ class Config:
     # Адреса: приложения (ссылка в уведомлениях) и API, если он на другом домене (для картинок)
     PUBLIC_APP_URL = os.environ.get('PUBLIC_APP_URL', '')
     PUBLIC_API_URL = os.environ.get('PUBLIC_API_URL', '')
+
+    # Пуш. Веб: ключи VAPID можно не задавать — сервер создаст их сам и сохранит в базе.
+    VAPID_PRIVATE_KEY = os.environ.get('VAPID_PRIVATE_KEY', '')
+    VAPID_PUBLIC_KEY = os.environ.get('VAPID_PUBLIC_KEY', '')
+    VAPID_CONTACT = os.environ.get('VAPID_CONTACT', '')
+    # iPhone: ключ APNs (.p8) из Apple Developer → Keys. Без него iOS получает уведомления опросом.
+    APNS_KEY_ID = os.environ.get('APNS_KEY_ID', '')
+    APNS_TEAM_ID = os.environ.get('APNS_TEAM_ID', '')
+    APNS_PRIVATE_KEY = os.environ.get('APNS_PRIVATE_KEY', '')
+    APNS_BUNDLE_ID = os.environ.get('APNS_BUNDLE_ID', 'kz.hohoho.app')
+    APNS_USE_SANDBOX = os.environ.get('APNS_USE_SANDBOX', 'false').lower() == 'true'
     FRONTEND_DIST = os.environ.get('FRONTEND_DIST') or str(BACKEND_DIR.parent / 'frontend' / 'dist')
     ML_DIR = os.environ.get('ML_DIR') or str(BACKEND_DIR.parent / 'ml')
 

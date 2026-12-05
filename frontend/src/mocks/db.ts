@@ -82,6 +82,8 @@ export interface Db {
   users: DbUser[];
   groups: DbGroup[];
   wishlists: Record<string, DbWishlist>;
+  /** Центр уведомлений: какие события человек уже видел */
+  notifications_seen?: Record<string, number[]>;
 }
 
 const KEY = 'hohoho.mock-db';

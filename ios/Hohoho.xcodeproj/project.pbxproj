@@ -16,27 +16,32 @@
 		2525612FA8249A2C92400E7C /* GroupToolsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD82985D6001D80195D84BE2 /* GroupToolsViews.swift */; };
 		295203F1B752DB1B9BA2A0DF /* ill-empty-chat.webp in Resources */ = {isa = PBXBuildFile; fileRef = 5E2800DC5D93B878D718FF3C /* ill-empty-chat.webp */; };
 		2C4A7BCCD546A06EA4231AE1 /* ill-not-found.webp in Resources */ = {isa = PBXBuildFile; fileRef = A6F9A9515CBD849DA8B64363 /* ill-not-found.webp */; };
+		2DB1EE8D074F2431D67D2A67 /* Logo.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5674F48D1C35D007901404D /* Logo.swift */; };
 		3B4D6BF12BF570778143C203 /* ill-empty-wishlist.webp in Resources */ = {isa = PBXBuildFile; fileRef = 7A8967FCA48CE5A76218CE96 /* ill-empty-wishlist.webp */; };
 		3D94F717AB515A2FCF6E703C /* ill-mitten-03.webp in Resources */ = {isa = PBXBuildFile; fileRef = 7BAD5BCF746127C739706474 /* ill-mitten-03.webp */; };
 		3F81BF216EA8D9FE872CD397 /* ill-ornament-02.webp in Resources */ = {isa = PBXBuildFile; fileRef = 78E36026348A33AA53A07103 /* ill-ornament-02.webp */; };
 		45578DAACE77137EE36EF063 /* ill-ornament-08.webp in Resources */ = {isa = PBXBuildFile; fileRef = 3B7C39BB8C12DD48B6C0F348 /* ill-ornament-08.webp */; };
 		458D7330FB627EFEC57070E3 /* ill-no-connection.webp in Resources */ = {isa = PBXBuildFile; fileRef = A62F0C15C8D983CA101767E7 /* ill-no-connection.webp */; };
 		45E8D9F7A439BC17CC75CB5E /* ill-wax-seal-blank.webp in Resources */ = {isa = PBXBuildFile; fileRef = 41F283A84427DB16D198E3A4 /* ill-wax-seal-blank.webp */; };
+		4B2A8B385E09F75C276FB726 /* DeviceNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = D778890C1E9B888048B1D3E3 /* DeviceNotifications.swift */; };
 		4EA43573F8C4A36A8DA1A9B6 /* GroupsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4001B22F544738B6D732380C /* GroupsViews.swift */; };
 		50584E738146F044C36F3367 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC6CDD5680F7A44CFA448BE4 /* Models.swift */; };
 		52227782C9BEDC3969380E21 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BA44CE9EBDCFFA1E5C19B40 /* Theme.swift */; };
+		5D8A14501333BE7D72AA8F86 /* ill-gift-received.webp in Resources */ = {isa = PBXBuildFile; fileRef = 1CC316127CDA6A8902B71171 /* ill-gift-received.webp */; };
 		5F5ABBB024038D05CB29E52B /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDFE68315D070F76E032B110 /* ChatView.swift */; };
 		6388EC6D5E4A9309B7A2EC7C /* ill-ornament-09.webp in Resources */ = {isa = PBXBuildFile; fileRef = 5ECEFEEA6B273A38AEA44C32 /* ill-ornament-09.webp */; };
 		6DC16C7AC12FE96571D60AFB /* ill-ornament-01.webp in Resources */ = {isa = PBXBuildFile; fileRef = C3250C0CC76DD7BC638803CC /* ill-ornament-01.webp */; };
 		7230EFEB032486381BE4E7F0 /* DrawAlgorithm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FEE7AAB5AE2A8ED4BE063AA /* DrawAlgorithm.swift */; };
 		72EA80BABF6310176FC767AE /* Lora-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E2B8985E62E8D4278C89AF8E /* Lora-SemiBold.ttf */; };
+		787C66077591AFAA584B67EF /* ill-night-mobile.webp in Resources */ = {isa = PBXBuildFile; fileRef = 46D4B1C7E0CB076A04803883 /* ill-night-mobile.webp */; };
 		79AB29E1EFDD2896B507D836 /* ill-welcome-mobile.webp in Resources */ = {isa = PBXBuildFile; fileRef = 92DEB04FC4899D4500C3D050 /* ill-welcome-mobile.webp */; };
 		806594157922E94D25E3422D /* ill-ornament-11.webp in Resources */ = {isa = PBXBuildFile; fileRef = B30D0E8C7CC48CA55DC5FEC4 /* ill-ornament-11.webp */; };
 		80B1C5DCF330E96EAA1FF7CB /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79F9C9BD83DBAD146C1266D5 /* APIClient.swift */; };
+		8443FB4186E58120E862E175 /* ill-draw-hat-base.webp in Resources */ = {isa = PBXBuildFile; fileRef = 4BCA3775AFD4123F801545E5 /* ill-draw-hat-base.webp */; };
 		865EB6368520306D31D44219 /* ill-before-draw.webp in Resources */ = {isa = PBXBuildFile; fileRef = 3B3BC3706F0217D4356AD465 /* ill-before-draw.webp */; };
 		89FC9238F401958DAC9AE9AA /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 116F767A1A55CCD2049A64B9 /* ProfileView.swift */; };
 		90E98DCE9381AC87811E5A2D /* Caveat-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 2E3D05A1066A58226882EB71 /* Caveat-SemiBold.ttf */; };
-		9CE36E248B73B032E6685747 /* ill-night-branch.webp in Resources */ = {isa = PBXBuildFile; fileRef = 980063A536C8F809A6B6B3F4 /* ill-night-branch.webp */; };
+		934622A062901400F11ED5C1 /* ill-draw-note.webp in Resources */ = {isa = PBXBuildFile; fileRef = B2E334C0D19BD2508F2D8EDD /* ill-draw-note.webp */; };
 		A08D60C18C108F0B38DBEEC6 /* MockHandlers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20C4F551CA1FABB4BC7F6881 /* MockHandlers.swift */; };
 		A1627382BAFA089C165C1380 /* HohohoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FBE9B06AA6966448903A2C7 /* HohohoApp.swift */; };
 		B547F4B8120B99A305775691 /* ill-mitten-06.webp in Resources */ = {isa = PBXBuildFile; fileRef = 68B56E36A3C5334F48399B9A /* ill-mitten-06.webp */; };
@@ -45,9 +50,7 @@
 		C1D2161B9B2D399EA0BC265E /* ill-ornament-12.webp in Resources */ = {isa = PBXBuildFile; fileRef = CF104F62969191B49BEEA413 /* ill-ornament-12.webp */; };
 		C78C5635DD8558598414A680 /* ill-ornament-03.webp in Resources */ = {isa = PBXBuildFile; fileRef = 3CCB8DB2A1DEFBA1BC517B85 /* ill-ornament-03.webp */; };
 		D180CF707951690817F95280 /* ill-ornament-06.webp in Resources */ = {isa = PBXBuildFile; fileRef = 9BD052A5FD6A900234ECB278 /* ill-ornament-06.webp */; };
-		D28F9ADEB34DE961F88C3A80 /* ill-welcome-desktop.webp in Resources */ = {isa = PBXBuildFile; fileRef = 224CDA7A59B07B8E691C76A9 /* ill-welcome-desktop.webp */; };
 		D3821A193AC77338C4FF7365 /* Endpoints.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12914FD4DA803B8F54D22EB8 /* Endpoints.swift */; };
-		D4CBCDB5F1614AD48F9F34A6 /* ill-gift-open.webp in Resources */ = {isa = PBXBuildFile; fileRef = D8383CBEDD97B6AFCB5FB623 /* ill-gift-open.webp */; };
 		D6CE2455966A1DCC12723C8D /* Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = F964A0B36BEEB1BE18E17457 /* Formatting.swift */; };
 		D8242776E3251B71D933E902 /* HohohoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FC58FE50BF2ABD3F6BD21F6 /* HohohoTests.swift */; };
 		E0F21B6DE81A73665D0DD277 /* MockServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A9F7EFE3469AF34708A2A4F /* MockServer.swift */; };
@@ -55,6 +58,7 @@
 		E6FE14D07BFF46DBA43C5E5D /* Feedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = A79E2B767E611DB4465A2D32 /* Feedback.swift */; };
 		EAC87A8061414BAD7C5945DA /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51A81AC36F3910C059C98FFA /* AppModel.swift */; };
 		EBDF2ACE19008E31B6B58570 /* ill-ornament-05.webp in Resources */ = {isa = PBXBuildFile; fileRef = E096A28F708A7B3C2D2A488D /* ill-ornament-05.webp */; };
+		ECC23687EA9D7C589DE70286 /* NotificationsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C148B2479320C073CBCA56B /* NotificationsViews.swift */; };
 		F248A73AE9DB41FA0CA71A07 /* ill-ornament-04.webp in Resources */ = {isa = PBXBuildFile; fileRef = 4013B6FAD9D025EADC7DDA9D /* ill-ornament-04.webp */; };
 		F39F1229F33D6BAA11131930 /* ill-mitten-05.webp in Resources */ = {isa = PBXBuildFile; fileRef = 8B7F95E988D4B9690759BC15 /* ill-mitten-05.webp */; };
 		F78FCE9FEDA0F9769C4F25E7 /* GroupDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B50C2FB43560F96467059D76 /* GroupDetailView.swift */; };
@@ -78,9 +82,10 @@
 		116F767A1A55CCD2049A64B9 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 		12914FD4DA803B8F54D22EB8 /* Endpoints.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Endpoints.swift; sourceTree = "<group>"; };
 		1BA44CE9EBDCFFA1E5C19B40 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		1CC316127CDA6A8902B71171 /* ill-gift-received.webp */ = {isa = PBXFileReference; path = "ill-gift-received.webp"; sourceTree = "<group>"; };
 		1E7AF1AF026C9D94EC165267 /* ill-empty-groups.webp */ = {isa = PBXFileReference; path = "ill-empty-groups.webp"; sourceTree = "<group>"; };
 		20C4F551CA1FABB4BC7F6881 /* MockHandlers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockHandlers.swift; sourceTree = "<group>"; };
-		224CDA7A59B07B8E691C76A9 /* ill-welcome-desktop.webp */ = {isa = PBXFileReference; path = "ill-welcome-desktop.webp"; sourceTree = "<group>"; };
+		2C148B2479320C073CBCA56B /* NotificationsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsViews.swift; sourceTree = "<group>"; };
 		2E3D05A1066A58226882EB71 /* Caveat-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Caveat-SemiBold.ttf"; sourceTree = "<group>"; };
 		3B3BC3706F0217D4356AD465 /* ill-before-draw.webp */ = {isa = PBXFileReference; path = "ill-before-draw.webp"; sourceTree = "<group>"; };
 		3B7C39BB8C12DD48B6C0F348 /* ill-ornament-08.webp */ = {isa = PBXFileReference; path = "ill-ornament-08.webp"; sourceTree = "<group>"; };
@@ -90,8 +95,10 @@
 		4013B6FAD9D025EADC7DDA9D /* ill-ornament-04.webp */ = {isa = PBXFileReference; path = "ill-ornament-04.webp"; sourceTree = "<group>"; };
 		41F283A84427DB16D198E3A4 /* ill-wax-seal-blank.webp */ = {isa = PBXFileReference; path = "ill-wax-seal-blank.webp"; sourceTree = "<group>"; };
 		454E6C12BA3DDB84FA8660F7 /* ill-ornament-10.webp */ = {isa = PBXFileReference; path = "ill-ornament-10.webp"; sourceTree = "<group>"; };
+		46D4B1C7E0CB076A04803883 /* ill-night-mobile.webp */ = {isa = PBXFileReference; path = "ill-night-mobile.webp"; sourceTree = "<group>"; };
 		47C6C93180BC99CB3E8CA22A /* ill-mitten-04.webp */ = {isa = PBXFileReference; path = "ill-mitten-04.webp"; sourceTree = "<group>"; };
 		49E63321E469685CB61C345F /* WishlistViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WishlistViews.swift; sourceTree = "<group>"; };
+		4BCA3775AFD4123F801545E5 /* ill-draw-hat-base.webp */ = {isa = PBXFileReference; path = "ill-draw-hat-base.webp"; sourceTree = "<group>"; };
 		51A81AC36F3910C059C98FFA /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		5BF131548BFB3DEE307E5A9D /* ill-draw-hat.webp */ = {isa = PBXFileReference; path = "ill-draw-hat.webp"; sourceTree = "<group>"; };
 		5E2800DC5D93B878D718FF3C /* ill-empty-chat.webp */ = {isa = PBXFileReference; path = "ill-empty-chat.webp"; sourceTree = "<group>"; };
@@ -108,12 +115,13 @@
 		8B7F95E988D4B9690759BC15 /* ill-mitten-05.webp */ = {isa = PBXFileReference; path = "ill-mitten-05.webp"; sourceTree = "<group>"; };
 		92DEB04FC4899D4500C3D050 /* ill-welcome-mobile.webp */ = {isa = PBXFileReference; path = "ill-welcome-mobile.webp"; sourceTree = "<group>"; };
 		94C9A3E90921289E7FCA7A72 /* ill-mitten-01.webp */ = {isa = PBXFileReference; path = "ill-mitten-01.webp"; sourceTree = "<group>"; };
-		980063A536C8F809A6B6B3F4 /* ill-night-branch.webp */ = {isa = PBXFileReference; path = "ill-night-branch.webp"; sourceTree = "<group>"; };
 		9BD052A5FD6A900234ECB278 /* ill-ornament-06.webp */ = {isa = PBXFileReference; path = "ill-ornament-06.webp"; sourceTree = "<group>"; };
 		9FEE7AAB5AE2A8ED4BE063AA /* DrawAlgorithm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawAlgorithm.swift; sourceTree = "<group>"; };
+		A5674F48D1C35D007901404D /* Logo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logo.swift; sourceTree = "<group>"; };
 		A62F0C15C8D983CA101767E7 /* ill-no-connection.webp */ = {isa = PBXFileReference; path = "ill-no-connection.webp"; sourceTree = "<group>"; };
 		A6F9A9515CBD849DA8B64363 /* ill-not-found.webp */ = {isa = PBXFileReference; path = "ill-not-found.webp"; sourceTree = "<group>"; };
 		A79E2B767E611DB4465A2D32 /* Feedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Feedback.swift; sourceTree = "<group>"; };
+		B2E334C0D19BD2508F2D8EDD /* ill-draw-note.webp */ = {isa = PBXFileReference; path = "ill-draw-note.webp"; sourceTree = "<group>"; };
 		B30D0E8C7CC48CA55DC5FEC4 /* ill-ornament-11.webp */ = {isa = PBXFileReference; path = "ill-ornament-11.webp"; sourceTree = "<group>"; };
 		B50C2FB43560F96467059D76 /* GroupDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupDetailView.swift; sourceTree = "<group>"; };
 		B68191EE39F8E7CB4254CC0B /* AuthViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViews.swift; sourceTree = "<group>"; };
@@ -122,7 +130,7 @@
 		C53624DF43C7B6743185526A /* HohohoTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HohohoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CF104F62969191B49BEEA413 /* ill-ornament-12.webp */ = {isa = PBXFileReference; path = "ill-ornament-12.webp"; sourceTree = "<group>"; };
 		D4BDD9EE1C09B40D853D9470 /* Hohoho.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Hohoho.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		D8383CBEDD97B6AFCB5FB623 /* ill-gift-open.webp */ = {isa = PBXFileReference; path = "ill-gift-open.webp"; sourceTree = "<group>"; };
+		D778890C1E9B888048B1D3E3 /* DeviceNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceNotifications.swift; sourceTree = "<group>"; };
 		DC6CDD5680F7A44CFA448BE4 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		DDFE68315D070F76E032B110 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
 		E096A28F708A7B3C2D2A488D /* ill-ornament-05.webp */ = {isa = PBXFileReference; path = "ill-ornament-05.webp"; sourceTree = "<group>"; };
@@ -162,6 +170,7 @@
 				B50C2FB43560F96467059D76 /* GroupDetailView.swift */,
 				4001B22F544738B6D732380C /* GroupsViews.swift */,
 				FD82985D6001D80195D84BE2 /* GroupToolsViews.swift */,
+				2C148B2479320C073CBCA56B /* NotificationsViews.swift */,
 				116F767A1A55CCD2049A64B9 /* ProfileView.swift */,
 				49E63321E469685CB61C345F /* WishlistViews.swift */,
 			);
@@ -172,18 +181,20 @@
 			isa = PBXGroup;
 			children = (
 				3B3BC3706F0217D4356AD465 /* ill-before-draw.webp */,
+				4BCA3775AFD4123F801545E5 /* ill-draw-hat-base.webp */,
 				5BF131548BFB3DEE307E5A9D /* ill-draw-hat.webp */,
+				B2E334C0D19BD2508F2D8EDD /* ill-draw-note.webp */,
 				5E2800DC5D93B878D718FF3C /* ill-empty-chat.webp */,
 				1E7AF1AF026C9D94EC165267 /* ill-empty-groups.webp */,
 				7A8967FCA48CE5A76218CE96 /* ill-empty-wishlist.webp */,
-				D8383CBEDD97B6AFCB5FB623 /* ill-gift-open.webp */,
+				1CC316127CDA6A8902B71171 /* ill-gift-received.webp */,
 				94C9A3E90921289E7FCA7A72 /* ill-mitten-01.webp */,
 				BD8E1EE519C66731CC3AD8B5 /* ill-mitten-02.webp */,
 				7BAD5BCF746127C739706474 /* ill-mitten-03.webp */,
 				47C6C93180BC99CB3E8CA22A /* ill-mitten-04.webp */,
 				8B7F95E988D4B9690759BC15 /* ill-mitten-05.webp */,
 				68B56E36A3C5334F48399B9A /* ill-mitten-06.webp */,
-				980063A536C8F809A6B6B3F4 /* ill-night-branch.webp */,
+				46D4B1C7E0CB076A04803883 /* ill-night-mobile.webp */,
 				A62F0C15C8D983CA101767E7 /* ill-no-connection.webp */,
 				A6F9A9515CBD849DA8B64363 /* ill-not-found.webp */,
 				C3250C0CC76DD7BC638803CC /* ill-ornament-01.webp */,
@@ -199,7 +210,6 @@
 				B30D0E8C7CC48CA55DC5FEC4 /* ill-ornament-11.webp */,
 				CF104F62969191B49BEEA413 /* ill-ornament-12.webp */,
 				41F283A84427DB16D198E3A4 /* ill-wax-seal-blank.webp */,
-				224CDA7A59B07B8E691C76A9 /* ill-welcome-desktop.webp */,
 				92DEB04FC4899D4500C3D050 /* ill-welcome-mobile.webp */,
 			);
 			path = Illustrations;
@@ -226,6 +236,7 @@
 			isa = PBXGroup;
 			children = (
 				51A81AC36F3910C059C98FFA /* AppModel.swift */,
+				D778890C1E9B888048B1D3E3 /* DeviceNotifications.swift */,
 				0FBE9B06AA6966448903A2C7 /* HohohoApp.swift */,
 			);
 			path = App;
@@ -263,6 +274,7 @@
 			children = (
 				8AAA3C32FDA6B484F691F6CD /* Components.swift */,
 				A79E2B767E611DB4465A2D32 /* Feedback.swift */,
+				A5674F48D1C35D007901404D /* Logo.swift */,
 			);
 			path = UI;
 			sourceTree = "<group>";
@@ -378,18 +390,20 @@
 				90E98DCE9381AC87811E5A2D /* Caveat-SemiBold.ttf in Resources */,
 				72EA80BABF6310176FC767AE /* Lora-SemiBold.ttf in Resources */,
 				865EB6368520306D31D44219 /* ill-before-draw.webp in Resources */,
+				8443FB4186E58120E862E175 /* ill-draw-hat-base.webp in Resources */,
 				FB5BF46EAFDE3DA2A85B8548 /* ill-draw-hat.webp in Resources */,
+				934622A062901400F11ED5C1 /* ill-draw-note.webp in Resources */,
 				295203F1B752DB1B9BA2A0DF /* ill-empty-chat.webp in Resources */,
 				FD6A80B506E5CDF4E202F86C /* ill-empty-groups.webp in Resources */,
 				3B4D6BF12BF570778143C203 /* ill-empty-wishlist.webp in Resources */,
-				D4CBCDB5F1614AD48F9F34A6 /* ill-gift-open.webp in Resources */,
+				5D8A14501333BE7D72AA8F86 /* ill-gift-received.webp in Resources */,
 				0B3763FCDEA62995F7C9C68C /* ill-mitten-01.webp in Resources */,
 				FB6DF3A1EEDF597598372007 /* ill-mitten-02.webp in Resources */,
 				3D94F717AB515A2FCF6E703C /* ill-mitten-03.webp in Resources */,
 				0FADBB846EFD00ACE244F11C /* ill-mitten-04.webp in Resources */,
 				F39F1229F33D6BAA11131930 /* ill-mitten-05.webp in Resources */,
 				B547F4B8120B99A305775691 /* ill-mitten-06.webp in Resources */,
-				9CE36E248B73B032E6685747 /* ill-night-branch.webp in Resources */,
+				787C66077591AFAA584B67EF /* ill-night-mobile.webp in Resources */,
 				458D7330FB627EFEC57070E3 /* ill-no-connection.webp in Resources */,
 				2C4A7BCCD546A06EA4231AE1 /* ill-not-found.webp in Resources */,
 				6DC16C7AC12FE96571D60AFB /* ill-ornament-01.webp in Resources */,
@@ -405,7 +419,6 @@
 				806594157922E94D25E3422D /* ill-ornament-11.webp in Resources */,
 				C1D2161B9B2D399EA0BC265E /* ill-ornament-12.webp in Resources */,
 				45E8D9F7A439BC17CC75CB5E /* ill-wax-seal-blank.webp in Resources */,
-				D28F9ADEB34DE961F88C3A80 /* ill-welcome-desktop.webp in Resources */,
 				79AB29E1EFDD2896B507D836 /* ill-welcome-mobile.webp in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -422,6 +435,7 @@
 				179B35FF97F1AA763D2E4FA2 /* AuthViews.swift in Sources */,
 				5F5ABBB024038D05CB29E52B /* ChatView.swift in Sources */,
 				E5C862654F6A6F7B5A5BF884 /* Components.swift in Sources */,
+				4B2A8B385E09F75C276FB726 /* DeviceNotifications.swift in Sources */,
 				7230EFEB032486381BE4E7F0 /* DrawAlgorithm.swift in Sources */,
 				D3821A193AC77338C4FF7365 /* Endpoints.swift in Sources */,
 				E6FE14D07BFF46DBA43C5E5D /* Feedback.swift in Sources */,
@@ -430,10 +444,12 @@
 				2525612FA8249A2C92400E7C /* GroupToolsViews.swift in Sources */,
 				4EA43573F8C4A36A8DA1A9B6 /* GroupsViews.swift in Sources */,
 				A1627382BAFA089C165C1380 /* HohohoApp.swift in Sources */,
+				2DB1EE8D074F2431D67D2A67 /* Logo.swift in Sources */,
 				1D252526777A94420ADAD0F4 /* MockData.swift in Sources */,
 				A08D60C18C108F0B38DBEEC6 /* MockHandlers.swift in Sources */,
 				E0F21B6DE81A73665D0DD277 /* MockServer.swift in Sources */,
 				50584E738146F044C36F3367 /* Models.swift in Sources */,
+				ECC23687EA9D7C589DE70286 /* NotificationsViews.swift in Sources */,
 				89FC9238F401958DAC9AE9AA /* ProfileView.swift in Sources */,
 				52227782C9BEDC3969380E21 /* Theme.swift in Sources */,
 				21EB84C80CA0DCF5CE0AA422 /* WishlistViews.swift in Sources */,
