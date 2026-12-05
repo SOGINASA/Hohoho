@@ -1,6 +1,8 @@
 import { GiftStatusBadge, useMyGiftStatusesQuery } from '@/entities/gift';
 import { MarkPurchasedButton } from '@/features/mark-gift-purchased';
 import { MarkReceivedButton } from '@/features/mark-gift-received';
+import { SendThanksDialog } from '@/features/send-thanks';
+import { ThanksNote } from '@/entities/reveal';
 import { paths } from '@/shared/routes';
 import { ButtonLink } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
@@ -12,7 +14,7 @@ export function MyGiftProgress({ groupId }: { groupId: string }) {
   const gifts = useMyGiftStatusesQuery(groupId);
   if (gifts.isPending) return <Skeleton className="h-40" />;
   if (gifts.isError) return null;
-  const { outgoing, incoming } = gifts.data;
+  const { outgoing, incoming, thanksReceived, thanksSent } = gifts.data;
 
   return (
     <Section title="Мои подарки">
@@ -23,6 +25,12 @@ export function MyGiftProgress({ groupId }: { groupId: string }) {
             <GiftStatusBadge direction="outgoing" status={outgoing} />
           </div>
           <MarkPurchasedButton groupId={groupId} purchased={outgoing !== 'pending'} />
+          {thanksReceived && (
+            <div className="flex flex-col gap-2">
+              <p className="text-[13px] font-medium text-muted">Тебе спасибо от получателя</p>
+              <ThanksNote thanks={thanksReceived} />
+            </div>
+          )}
           <ButtonLink to={paths.recipient(groupId)} variant="ghost" size="sm" className="self-start">
             Кому и что
           </ButtonLink>
@@ -33,6 +41,15 @@ export function MyGiftProgress({ groupId }: { groupId: string }) {
             <GiftStatusBadge direction="incoming" status={incoming} />
           </div>
           <MarkReceivedButton groupId={groupId} received={incoming === 'received'} />
+          {incoming === 'received' &&
+            (thanksSent ? (
+              <div className="flex flex-col gap-2">
+                <p className="text-[13px] font-medium text-muted">Твоё спасибо Санте</p>
+                <ThanksNote thanks={thanksSent} />
+              </div>
+            ) : (
+              <SendThanksDialog groupId={groupId} />
+            ))}
           <ButtonLink to={paths.chat(groupId)} variant="ghost" size="sm" className="self-start">
             Написать Санте
           </ButtonLink>

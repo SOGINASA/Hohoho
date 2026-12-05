@@ -7,6 +7,7 @@ import './app/styles/globals.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
+import { startTelegram } from './app/telegram/start-telegram';
 import { env } from './shared/config';
 
 async function bootstrap() {
@@ -15,6 +16,7 @@ async function bootstrap() {
     const { startMocks } = await import('./mocks');
     await startMocks();
   }
+  await startTelegram();
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App />

@@ -1,7 +1,8 @@
-import { Outlet, useMatch } from 'react-router';
+import { Outlet, useLocation, useMatch, useNavigate } from 'react-router';
 import { useGroupsQuery } from '@/entities/group';
 import { daysUntil } from '@/shared/lib/date';
 import { usePreferences } from '@/shared/lib/preferences';
+import { useTelegramBackButton } from '@/shared/lib/telegram';
 import { paths } from '@/shared/routes';
 import { Snow } from '@/shared/ui/snow';
 import { DesktopNavigation } from './DesktopNavigation';
@@ -28,6 +29,13 @@ export function AppLayout() {
   const inGroup = useMatch('/groups/:groupId/*');
   const isNewGroup = useMatch(paths.newGroup);
   const snow = useSnowToday();
+  const navigate = useNavigate();
+  const { pathname, key } = useLocation();
+  // В Telegram «Назад» — системная кнопка в шапке. На корневых экранах её нет.
+  const isRoot = rootNav.some((item) => item.to === pathname);
+  useTelegramBackButton(
+    isRoot ? null : () => void (key === 'default' ? navigate(paths.groups) : navigate(-1)),
+  );
 
   return (
     <div className="flex min-h-dvh">

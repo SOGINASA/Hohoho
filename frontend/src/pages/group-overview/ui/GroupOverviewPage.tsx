@@ -9,6 +9,7 @@ import { PageContainer, PageHeader } from '@/shared/ui/page';
 import { GroupDates } from './GroupDates';
 import { GroupProgress } from './GroupProgress';
 import { MyGiftProgress } from './MyGiftProgress';
+import { RevealSection } from './RevealSection';
 
 export function GroupOverviewPage() {
   const { groupId = '' } = useParams();
@@ -78,6 +79,7 @@ export function GroupOverviewPage() {
 
         {!gathering && <MyGiftProgress groupId={group.id} />}
         {!gathering && group.isOrganizer && <GroupProgress groupId={group.id} />}
+        {!gathering && <RevealSection group={group} />}
 
         <List header="Ещё">
           <ListItem

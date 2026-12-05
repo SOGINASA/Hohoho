@@ -1,0 +1,2 @@
+# Netlify: все пути приложения отдаёт index.html, маршруты разбирает React Router
+/*    /index.html   200

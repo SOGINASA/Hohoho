@@ -13,6 +13,7 @@ import { LandingPage } from '@/pages/landing';
 import { NotFoundPage } from '@/pages/not-found';
 import { ProfilePage } from '@/pages/profile';
 import { RecipientPage } from '@/pages/recipient';
+import { RevealPage } from '@/pages/reveal';
 import { SignInPage } from '@/pages/sign-in';
 import { SignUpPage } from '@/pages/sign-up';
 import { paths } from '@/shared/routes';
@@ -64,6 +65,7 @@ export const routes = [
                   { path: 'chat', element: <ChatPage /> },
                   { path: 'chat/:conversationId', element: <ChatPage /> },
                   { path: 'gift-assistant', element: <GiftAssistantPage /> },
+                  { path: 'reveal', element: <RevealPage /> },
                 ],
               },
               { path: '*', element: <NotFoundPage /> },

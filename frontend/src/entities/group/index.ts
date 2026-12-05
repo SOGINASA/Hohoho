@@ -12,6 +12,7 @@ export { useDrawExclusionsQuery } from './model/use-draw-exclusions-query';
 export {
   mapGroup,
   mapInvitation,
+  mapRevealState,
   phaseLabel,
   formatInviteCode,
   type Group,
@@ -23,6 +24,8 @@ export {
   type ExclusionDto,
   type Invitation,
   type InvitationDto,
+  type RevealState,
+  type RevealStateDto,
 } from './model/group.types';
 export { mapMember, type Member, type MemberDto } from './model/membership.types';
 export { GroupCard } from './ui/GroupCard';

@@ -4,7 +4,9 @@ import { renderApp, signInAs } from '../render-with-providers';
 describe('главная страница проекта', () => {
   it('открывается без входа и ведёт к регистрации', async () => {
     renderApp('/');
-    expect(await screen.findByRole('heading', { level: 1, name: /Тайный Санта без бумажек/ })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Тайный Санта без бумажек/ }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('table', { name: /Кто какие данные видит/ })).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Создать группу' })[0]).toHaveAttribute('href', '/sign-up');
   });

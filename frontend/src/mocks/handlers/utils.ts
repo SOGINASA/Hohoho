@@ -32,6 +32,7 @@ export const userDto = (user: DbUser) => ({
   avatar_ornament: user.avatar_ornament,
   avatar_url: user.avatar_url ?? null,
   notification_channel: user.notification_channel,
+  telegram_connected: Boolean(user.telegram_id),
   user_type: 'user',
 });
 
@@ -50,7 +51,9 @@ export function phase(group: DbGroup): 'gathering' | 'drawn' | 'exchanged' | 'ar
 
 export const isFilled = (groupId: string, userId: string) => {
   const wishlist = db().wishlists[`${groupId}:${userId}`];
-  return Boolean(wishlist && (wishlist.items.length || wishlist.do_not_gift.trim()));
+  return Boolean(
+    wishlist && (wishlist.items.length || wishlist.do_not_gift.trim() || wishlist.interests?.trim()),
+  );
 };
 
 export const userName = (id: string) =>
@@ -71,6 +74,7 @@ export function groupDto(group: DbGroup, me: DbUser) {
     invite_code: group.invite_code,
     organizer_name: userName(group.organizer_id),
     my_wishlist_filled: isFilled(group.id, me.id),
+    reveal: revealDto(group, me.id),
   };
 }
 
@@ -92,3 +96,14 @@ export function guardGroup(request: Request, groupId: string | readonly string[]
 }
 
 export const now = () => new Date().toISOString();
+
+/** Раскрывать пары можно с момента вручения и только после жеребьёвки */
+export const revealAvailable = (group: DbGroup) =>
+  Boolean(group.assignments) && Date.now() >= Date.parse(group.exchange_at);
+
+export const revealDto = (group: DbGroup, meId: string) => ({
+  revealed: Boolean(group.revealed),
+  available: revealAvailable(group),
+  votes: group.reveal_votes?.length ?? 0,
+  my_vote: group.reveal_votes?.includes(meId) ?? false,
+});

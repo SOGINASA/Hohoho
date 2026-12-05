@@ -18,7 +18,31 @@ export interface GroupDto {
   invite_code: string;
   organizer_name: string;
   my_wishlist_filled: boolean;
+  /** Раскрытие пар после вручения. Старый бэкенд может не прислать — считаем, что раскрытия нет. */
+  reveal?: RevealStateDto;
 }
+
+export interface RevealStateDto {
+  revealed: boolean;
+  /** Наступил день вручения и жеребьёвка была */
+  available: boolean;
+  votes: number;
+  my_vote: boolean;
+}
+
+export interface RevealState {
+  revealed: boolean;
+  available: boolean;
+  votes: number;
+  myVote: boolean;
+}
+
+export const mapRevealState = (dto: RevealStateDto | undefined): RevealState => ({
+  revealed: dto?.revealed ?? false,
+  available: dto?.available ?? false,
+  votes: dto?.votes ?? 0,
+  myVote: dto?.my_vote ?? false,
+});
 
 export interface Group {
   id: string;
@@ -34,6 +58,7 @@ export interface Group {
   inviteCode: string;
   organizerName: string;
   myWishlistFilled: boolean;
+  reveal: RevealState;
 }
 
 export const mapGroup = (dto: GroupDto): Group => ({
@@ -50,6 +75,7 @@ export const mapGroup = (dto: GroupDto): Group => ({
   inviteCode: dto.invite_code,
   organizerName: dto.organizer_name,
   myWishlistFilled: dto.my_wishlist_filled,
+  reveal: mapRevealState(dto.reveal),
 });
 
 /** Прогресс без имён пар (ТЗ, п. 7). Только для организатора. */

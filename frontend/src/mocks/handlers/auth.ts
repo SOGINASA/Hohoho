@@ -78,6 +78,8 @@ export const authHandlers = [
     const me = viewer(request);
     if (!me) return fail(401, 'Нужно войти');
     const body = (await request.json()) as { notification_channel: 'email' | 'telegram' | 'none' };
+    if (body.notification_channel === 'telegram' && !me.telegram_id)
+      return fail(409, 'Сначала подключи Telegram', 'telegram_not_connected');
     me.notification_channel = body.notification_channel;
     save();
     return HttpResponse.json({ user: userDto(me) });

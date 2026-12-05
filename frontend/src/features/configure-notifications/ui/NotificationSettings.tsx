@@ -12,7 +12,13 @@ const options: { value: NotificationChannel; title: string; text: string }[] = [
 ];
 
 /** В тексте уведомлений никогда нет имени получателя и текста сообщений — только факт события */
-export function NotificationSettings({ current }: { current: NotificationChannel }) {
+export function NotificationSettings({
+  current,
+  telegramConnected,
+}: {
+  current: NotificationChannel;
+  telegramConnected: boolean;
+}) {
   const update = useNotificationSettings();
   return (
     <fieldset className="flex flex-col">
@@ -20,17 +26,22 @@ export function NotificationSettings({ current }: { current: NotificationChannel
       <div className="overflow-hidden rounded-[var(--radius-card)] bg-raised shadow-card">
         {options.map((option) => {
           const checked = current === option.value;
+          // Telegram можно выбрать только после привязки бота
+          const locked = option.value === 'telegram' && !telegramConnected;
           return (
             <label
               key={option.value}
-              className="press relative flex min-h-[50px] cursor-pointer items-center gap-3 px-4 after:absolute after:right-0 after:bottom-0 after:left-4 after:h-px after:origin-bottom after:scale-y-50 after:bg-separator last:after:hidden"
+              className={cn(
+                'press relative flex min-h-[50px] items-center gap-3 px-4 after:absolute after:right-0 after:bottom-0 after:left-4 after:h-px after:origin-bottom after:scale-y-50 after:bg-separator last:after:hidden',
+                locked ? 'cursor-default opacity-60' : 'cursor-pointer',
+              )}
             >
               <input
                 type="radio"
                 name="notification-channel"
                 value={option.value}
                 checked={checked}
-                disabled={update.isPending}
+                disabled={update.isPending || locked}
                 onChange={() =>
                   update.mutate(option.value, { onError: (error) => toast(getErrorMessage(error), 'danger') })
                 }
@@ -38,7 +49,9 @@ export function NotificationSettings({ current }: { current: NotificationChannel
               />
               <span className="flex min-w-0 flex-1 flex-col py-3">
                 <span className="text-[17px] leading-[22px]">{option.title}</span>
-                <span className="mt-0.5 text-[14px] leading-[19px] text-muted">{option.text}</span>
+                <span className="mt-0.5 text-[14px] leading-[19px] text-muted">
+                  {locked ? 'Сначала подключи Telegram ниже' : option.text}
+                </span>
               </span>
               {/* Галочка справа вместо кружка радиокнопки, как в Настройках */}
               <Icon name="check" size={22} className={cn('shrink-0 text-accent', !checked && 'invisible')} />

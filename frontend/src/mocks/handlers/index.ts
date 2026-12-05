@@ -4,9 +4,14 @@ import { drawHandlers } from './draw';
 import { giftAssessmentHandlers } from './gift-assessment';
 import { giftsHandlers } from './gifts';
 import { groupsHandlers } from './groups';
+import { linkPreviewHandlers } from './link-preview';
+import { revealHandlers } from './reveal';
+import { telegramHandlers } from './telegram';
 import { wishlistHandlers } from './wishlist';
 
 export const handlers = [
+  // Первым: досчитывает привязку Telegram перед /auth/me
+  ...telegramHandlers,
   ...authHandlers,
   ...groupsHandlers,
   ...wishlistHandlers,
@@ -14,6 +19,8 @@ export const handlers = [
   ...chatHandlers,
   ...giftsHandlers,
   ...giftAssessmentHandlers,
+  ...revealHandlers,
+  ...linkPreviewHandlers,
 ];
 
 export {
@@ -24,4 +31,7 @@ export {
   chatHandlers,
   giftsHandlers,
   giftAssessmentHandlers,
+  revealHandlers,
+  telegramHandlers,
+  linkPreviewHandlers,
 };

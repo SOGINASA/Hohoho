@@ -3,6 +3,7 @@ import { http } from '@/shared/api';
 
 export interface PreferencesInput {
   doNotGift?: string;
+  interests?: string;
   sizes?: Sizes;
 }
 
@@ -11,6 +12,7 @@ export const updateWishlistPreferences = (groupId: string, input: PreferencesInp
     method: 'PUT',
     body: {
       ...(input.doNotGift !== undefined && { do_not_gift: input.doNotGift }),
+      ...(input.interests !== undefined && { interests: input.interests }),
       ...(input.sizes && { sizes: input.sizes }),
     },
   });

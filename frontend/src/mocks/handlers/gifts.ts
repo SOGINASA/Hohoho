@@ -7,9 +7,13 @@ const giverOf = (group: DbGroup, recipientId: string) =>
 
 const statuses = (group: DbGroup, meId: string) => {
   const giver = giverOf(group, meId);
+  const recipient = group.assignments?.[meId];
   return {
     outgoing: group.gifts[meId] ?? 'pending',
     incoming: (giver && group.gifts[giver]) ?? 'pending',
+    // Санта видит спасибо от своего получателя; получатель — что он уже поблагодарил
+    thanks_received: (recipient && group.thanks?.[recipient]) || null,
+    thanks_sent: group.thanks?.[meId] ?? null,
   };
 };
 

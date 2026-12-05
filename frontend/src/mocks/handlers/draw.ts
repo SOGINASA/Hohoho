@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { performDraw } from '../assign';
-import { db } from '../db';
+import { db, emptyWishlist } from '../db';
+import { normalizeWishlist } from './wishlist';
 import { API, fail, groupDto, guardGroup, latency } from './utils';
 
 export const drawHandlers = [
@@ -28,11 +29,7 @@ export const drawHandlers = [
     const recipientId = group.assignments?.[me.id];
     if (!recipientId) return fail(404, 'Жеребьёвки ещё не было', 'not_drawn');
     const user = db().users.find((item) => item.id === recipientId);
-    const wishlist = db().wishlists[`${group.id}:${recipientId}`] ?? {
-      items: [],
-      do_not_gift: '',
-      sizes: { clothing: null, shoes: null, ring: null },
-    };
+    const wishlist = normalizeWishlist(db().wishlists[`${group.id}:${recipientId}`] ?? emptyWishlist());
     return HttpResponse.json({
       recipient: {
         display_name: user?.full_name ?? 'Удалённый участник',

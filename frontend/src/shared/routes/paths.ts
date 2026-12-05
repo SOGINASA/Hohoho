@@ -13,6 +13,7 @@ export const paths = {
   chat: (groupId: string, conversationId?: string) =>
     conversationId ? `/groups/${groupId}/chat/${conversationId}` : `/groups/${groupId}/chat`,
   giftAssistant: (groupId: string) => `/groups/${groupId}/gift-assistant`,
+  reveal: (groupId: string) => `/groups/${groupId}/reveal`,
   profile: '/profile',
 } as const;
 

@@ -2,7 +2,13 @@ import { useState } from 'react';
 import { useParams } from 'react-router';
 import { useGroupQuery } from '@/entities/group';
 import { useMyWishlistQuery, WishlistItemCard } from '@/entities/wishlist';
-import { DoNotGiftField, SizesField, WishlistItemActions, WishlistItemForm } from '@/features/edit-wishlist';
+import {
+  DoNotGiftField,
+  InterestsField,
+  SizesField,
+  WishlistItemActions,
+  WishlistItemForm,
+} from '@/features/edit-wishlist';
 import { useDocumentTitle } from '@/shared/lib/document-title';
 import { formatBudget } from '@/shared/lib/money';
 import { Button } from '@/shared/ui/button';
@@ -84,6 +90,7 @@ export function MyWishlistPage() {
               </>
             )}
           </Card>
+          <InterestsField groupId={groupId} initial={wishlist.data.interests} />
           <DoNotGiftField groupId={groupId} initial={wishlist.data.doNotGift} />
           <SizesField groupId={groupId} initial={wishlist.data.sizes} />
         </div>

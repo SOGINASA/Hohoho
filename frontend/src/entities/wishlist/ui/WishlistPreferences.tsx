@@ -7,10 +7,17 @@ export function WishlistPreferences({ wishlist }: { wishlist: Wishlist }) {
   const doNot = splitDoNotGift(wishlist.doNotGift);
   const sizes = (Object.keys(sizeLabels) as (keyof typeof sizeLabels)[]).filter((key) => wishlist.sizes[key]);
 
-  if (!doNot.length && !sizes.length) return null;
+  const interests = wishlist.interests.trim();
+  if (!doNot.length && !sizes.length && !interests) return null;
 
   return (
     <div className="flex flex-col gap-5">
+      {interests && (
+        <section>
+          <h3 className="mb-2 font-sans text-lg font-semibold">Интересы</h3>
+          <p className="break-words">{interests}</p>
+        </section>
+      )}
       {doNot.length > 0 && (
         <section>
           <h3 className="mb-2 font-sans text-lg font-semibold text-danger">Что не дарить</h3>

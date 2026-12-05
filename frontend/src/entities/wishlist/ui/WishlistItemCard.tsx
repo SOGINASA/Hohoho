@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { formatMoney } from '@/shared/lib/money';
 import { shopDomain } from '@/shared/lib/url';
 import { Icon } from '@/shared/ui/icon';
 import type { WishlistItem } from '../model/wishlist.types';
@@ -20,7 +21,14 @@ export function WishlistItemCard({
         {index + 1}.
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="font-medium break-words">{item.title}</p>
+        <p className="font-medium break-words">
+          {item.title}
+          {item.price && (
+            <span className="ml-2 text-sm font-normal whitespace-nowrap text-muted">
+              ≈ {formatMoney(item.price)}
+            </span>
+          )}
+        </p>
         {item.comment && <p className="text-sm break-words text-muted">{item.comment}</p>}
         {item.url && domain && (
           <a
@@ -35,6 +43,14 @@ export function WishlistItemCard({
           </a>
         )}
       </div>
+      {item.imageUrl && (
+        <img
+          src={item.imageUrl}
+          alt=""
+          loading="lazy"
+          className="size-14 shrink-0 rounded-[10px] bg-fill object-cover"
+        />
+      )}
       {actions}
     </li>
   );

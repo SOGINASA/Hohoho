@@ -5,6 +5,7 @@ export { useMyWishlistQuery } from './model/use-my-wishlist-query';
 export { useRecipientWishlistQuery } from './model/use-recipient-wishlist-query';
 export {
   mapWishlist,
+  mapWishlistItem,
   isWishlistEmpty,
   splitDoNotGift,
   type Wishlist,

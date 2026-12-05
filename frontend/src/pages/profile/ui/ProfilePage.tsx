@@ -1,5 +1,6 @@
 import { useSessionQuery } from '@/entities/session';
 import { NotificationSettings } from '@/features/configure-notifications';
+import { TelegramConnect } from '@/features/connect-telegram';
 import { DeleteAccountDialog } from '@/features/delete-account';
 import { AvatarPicker, ProfileForm } from '@/features/edit-profile';
 import { SignOutButton } from '@/features/sign-out';
@@ -50,7 +51,8 @@ export function ProfilePage() {
         </div>
         <ProfileForm key={user.displayName} initialName={user.displayName} />
         <AvatarPicker name={user.displayName} current={user.avatarOrnament} photoUrl={user.avatarUrl} />
-        <NotificationSettings current={user.notificationChannel} />
+        <NotificationSettings current={user.notificationChannel} telegramConnected={user.telegramConnected} />
+        <TelegramConnect connected={user.telegramConnected} />
         <SnowToggle />
         <List header="Аккаунт" footer="Храним только имя, почту и аватар. Телефон и адрес не спрашиваем.">
           <SignOutButton asRow />

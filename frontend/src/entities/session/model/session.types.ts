@@ -9,6 +9,7 @@ export interface UserDto {
   avatar_ornament?: number | null;
   avatar_url?: string | null;
   notification_channel?: NotificationChannel;
+  telegram_connected?: boolean;
 }
 
 export interface SessionUser {
@@ -18,6 +19,7 @@ export interface SessionUser {
   avatarOrnament: number | null;
   avatarUrl: string | null;
   notificationChannel: NotificationChannel;
+  telegramConnected: boolean;
 }
 
 export interface Session {
@@ -38,4 +40,5 @@ export const mapUser = (dto: UserDto): SessionUser => ({
   avatarOrnament: dto.avatar_ornament ?? null,
   avatarUrl: dto.avatar_url ?? null,
   notificationChannel: dto.notification_channel ?? 'email',
+  telegramConnected: Boolean(dto.telegram_connected),
 });

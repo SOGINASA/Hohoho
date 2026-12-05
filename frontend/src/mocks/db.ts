@@ -9,6 +9,8 @@ export interface DbUser {
   avatar_ornament: number | null;
   avatar_url?: string | null;
   notification_channel: 'email' | 'telegram' | 'none';
+  /** Привязанный Telegram (для уведомлений и входа из Mini App) */
+  telegram_id?: string | null;
 }
 
 export interface DbMessage {
@@ -28,9 +30,26 @@ export interface DbConversation {
   read_at: { giver: string | null; recipient: string | null };
 }
 
+export interface DbWishlistItem {
+  id: string;
+  title: string;
+  comment: string;
+  url: string | null;
+  image_url?: string | null;
+  price_minor?: number | null;
+  currency?: Currency | null;
+}
+
+export interface DbThanks {
+  text: string;
+  photo_url: string | null;
+  sent_at: string;
+}
+
 export interface DbWishlist {
-  items: { id: string; title: string; comment: string; url: string | null }[];
+  items: DbWishlistItem[];
   do_not_gift: string;
+  interests?: string;
   sizes: { clothing: string | null; shoes: string | null; ring: string | null };
 }
 
@@ -50,6 +69,12 @@ export interface DbGroup {
   assignments: Record<string, string> | null;
   gifts: Record<string, 'pending' | 'purchased' | 'received'>;
   conversations: DbConversation[];
+  /** Пары открыты всем участникам (после дня вручения, по решению организатора) */
+  revealed?: boolean;
+  /** Кто проголосовал «за» раскрытие */
+  reveal_votes?: string[];
+  /** Спасибо Санте: ключ — получатель */
+  thanks?: Record<string, DbThanks>;
 }
 
 export interface Db {
@@ -60,7 +85,7 @@ export interface Db {
 }
 
 const KEY = 'hohoho.mock-db';
-const VERSION = 1;
+const VERSION = 2;
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // без 0/O, 1/I/L
@@ -78,6 +103,7 @@ function seed(): Db {
       full_name: 'Айгерим',
       avatar_ornament: 1,
       notification_channel: 'telegram',
+      telegram_id: '100001',
     },
     {
       id: 'u2',
@@ -124,6 +150,57 @@ function seed(): Db {
         gifts: {},
         conversations: [],
       },
+      {
+        // Вторая группа: жеребьёвка была, день вручения уже сегодня — можно раскрывать пары
+        id: 'g2',
+        name: 'Семья',
+        budget_minor: 2_000_000,
+        currency: 'KZT',
+        draw_at: days(-12),
+        exchange_at: new Date(Date.now() - 2 * 3_600_000).toISOString(),
+        timezone: 'Asia/Almaty',
+        organizer_id: 'u1',
+        invite_code: 'F4MLY8',
+        member_ids: ['u1', 'u2', 'u3'],
+        exclusions: [],
+        assignments: { u1: 'u2', u2: 'u3', u3: 'u1' },
+        gifts: { u1: 'received', u2: 'purchased', u3: 'received' },
+        conversations: [
+          {
+            id: 'c-g2-1',
+            giver_id: 'u1',
+            recipient_id: 'u2',
+            mitten: 3,
+            messages: [],
+            read_at: { giver: null, recipient: null },
+          },
+          {
+            id: 'c-g2-2',
+            giver_id: 'u2',
+            recipient_id: 'u3',
+            mitten: 5,
+            messages: [],
+            read_at: { giver: null, recipient: null },
+          },
+          {
+            id: 'c-g2-3',
+            giver_id: 'u3',
+            recipient_id: 'u1',
+            mitten: 1,
+            messages: [],
+            read_at: { giver: null, recipient: null },
+          },
+        ],
+        revealed: false,
+        reveal_votes: ['u2'],
+        thanks: {
+          u2: {
+            text: 'Настолка — огонь, уже сыграли три партии. Спасибо!',
+            photo_url: null,
+            sent_at: new Date(Date.now() - 3_600_000).toISOString(),
+          },
+        },
+      },
     ],
     wishlists: {
       'g1:u2': {
@@ -137,6 +214,7 @@ function seed(): Db {
           { id: 'w2', title: 'Хороший чай', comment: 'Пуэр или улун, без ароматизаторов', url: null },
         ],
         do_not_gift: 'свечи, носки с оленями',
+        interests: 'настолки, походы, чай',
         sizes: { clothing: 'L', shoes: '43', ring: null },
       },
       'g1:u3': {
@@ -185,5 +263,6 @@ export function resetMockDb() {
 export const emptyWishlist = (): DbWishlist => ({
   items: [],
   do_not_gift: '',
+  interests: '',
   sizes: { clothing: null, shoes: null, ring: null },
 });
