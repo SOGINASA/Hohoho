@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { celebrate } from '@/shared/lib/celebrate';
 import { getErrorMessage } from '@/shared/api';
 import { Button } from '@/shared/ui/button';
 import { Dialog } from '@/shared/ui/dialog';
@@ -39,6 +40,7 @@ export function SendThanksDialog({ groupId }: { groupId: string }) {
       {
         onSuccess: () => {
           setOpen(false);
+          celebrate();
           setText('');
           setPhoto(null);
           toast('Санта получит твоё спасибо', 'success');

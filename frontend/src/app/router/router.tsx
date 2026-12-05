@@ -47,8 +47,12 @@ export const routes = [
           {
             element: <AppLayout />,
             children: [
-              { path: paths.groups, element: <GroupsPage /> },
-              { path: paths.newGroup, element: <CreateGroupPage /> },
+              {
+                path: paths.groups,
+                element: <GroupsPage />,
+                // Новая группа открывается шторкой поверх списка
+                children: [{ path: 'new', element: <CreateGroupPage /> }],
+              },
               { path: '/join', element: <JoinGroupPage /> },
               { path: '/join/:code', element: <JoinGroupPage /> },
               { path: paths.profile, element: <ProfilePage /> },

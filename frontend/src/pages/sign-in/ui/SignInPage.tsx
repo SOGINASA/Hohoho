@@ -1,7 +1,7 @@
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { formatInviteCode, useInvitationQuery } from '@/entities/group';
-import { SignInForm } from '@/features/sign-in';
-import { env } from '@/shared/config';
+import { DemoAccounts, SignInForm } from '@/features/sign-in';
+import { featureFlags } from '@/shared/config';
 import { useDocumentTitle } from '@/shared/lib/document-title';
 import { formatBudget } from '@/shared/lib/money';
 import { paths, safeNextPath } from '@/shared/routes';
@@ -27,6 +27,7 @@ export function SignInPage() {
   const navigate = useNavigate();
   const next = params.get('next');
   useDocumentTitle(['Вход']);
+  const done = () => navigate(safeNextPath(next), { replace: true });
 
   return (
     <div className="flex flex-col gap-6">
@@ -39,7 +40,7 @@ export function SignInPage() {
           Создай группу, позови своих. В назначенный день каждый узнает, кому дарит, и больше никто.
         </p>
       </div>
-      <SignInForm onSuccess={() => navigate(safeNextPath(next), { replace: true })} />
+      <SignInForm onSuccess={done} />
       <p className="text-muted">
         Впервые тут?{' '}
         <Link
@@ -49,11 +50,10 @@ export function SignInPage() {
           Зарегистрироваться
         </Link>
       </p>
-      {env.useMocks && (
-        <p className="rounded-[var(--radius-paper)] bg-raised p-3 text-sm text-muted">
-          Демо без сервера: aigerim@demo.kz, boris@demo.kz, vika@demo.kz, gosha@demo.kz — пароль demo1234.
-          Айгерим — организатор группы «Офис, 3 этаж».
-        </p>
+      {featureFlags.demoAccounts && (
+        <div className="mt-2 border-t-[0.5px] border-separator pt-6">
+          <DemoAccounts onSuccess={done} />
+        </div>
       )}
     </div>
   );

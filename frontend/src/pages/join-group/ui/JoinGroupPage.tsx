@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from 'react-router';
+import { celebrate } from '@/shared/lib/celebrate';
 import { formatInviteCode, GroupBudget, useInvitationQuery } from '@/entities/group';
 import { JoinGroupForm, normalizeCode, useJoinGroup } from '@/features/join-group';
 import { getErrorMessage } from '@/shared/api';
@@ -79,6 +80,7 @@ function InvitationPreview({ code }: { code: string }) {
             onClick={() =>
               join.mutate(code, {
                 onSuccess: (response) => {
+                  celebrate();
                   toast('Ты в группе. Заполни вишлист, Санте так будет проще', 'success');
                   navigate(paths.wishlist(response.group.id), { replace: true });
                 },

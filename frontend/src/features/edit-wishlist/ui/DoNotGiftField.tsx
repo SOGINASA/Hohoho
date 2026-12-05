@@ -3,6 +3,7 @@ import { getErrorMessage } from '@/shared/api';
 import { FormField } from '@/shared/ui/form-field';
 import { Textarea } from '@/shared/ui/textarea';
 import { useWishlistPreferences } from '../model/use-wishlist-preferences';
+import { SaveStatus } from './SaveStatus';
 
 /** Автосохранение при уходе из поля, подпись «сохранено» карандашным цветом */
 export function DoNotGiftField({ groupId, initial }: { groupId: string; initial: string }) {
@@ -24,7 +25,7 @@ export function DoNotGiftField({ groupId, initial }: { groupId: string; initial:
       {
         onSuccess: () => {
           setSaved(true);
-          setTimeout(() => setSaved(false), 2000);
+          setTimeout(() => setSaved(false), 2400);
         },
       },
     );
@@ -33,7 +34,7 @@ export function DoNotGiftField({ groupId, initial }: { groupId: string; initial:
   return (
     <FormField
       label={<span className="text-danger">Что не дарить</span>}
-      hint={save.isPending ? 'сохраняю…' : saved ? 'сохранено' : 'Через запятую или с новой строки'}
+      hint={<SaveStatus pending={save.isPending} saved={saved} idle={'Через запятую или с новой строки'} />}
       error={save.isError ? `${getErrorMessage(save.error)} Текст на месте, попробуй ещё раз.` : null}
     >
       <Textarea

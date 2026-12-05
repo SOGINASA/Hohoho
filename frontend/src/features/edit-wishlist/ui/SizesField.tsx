@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Sizes } from '@/entities/wishlist';
 import { cn } from '@/shared/lib/classnames';
 import { useWishlistPreferences } from '../model/use-wishlist-preferences';
+import { SaveStatus } from './SaveStatus';
 import { chipClass } from '@/shared/ui/chip';
 
 const clothing = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
@@ -42,6 +43,7 @@ function Chips({
 export function SizesField({ groupId, initial }: { groupId: string; initial: Sizes }) {
   const [sizes, setSizes] = useState(initial);
   const save = useWishlistPreferences(groupId);
+  const [saved, setSaved] = useState(false);
   const initialKey = `${initial.clothing ?? ''}|${initial.shoes ?? ''}`;
   const [synced, setSynced] = useState(initialKey);
   if (initialKey !== synced) {
@@ -52,13 +54,25 @@ export function SizesField({ groupId, initial }: { groupId: string; initial: Siz
   const pick = (key: keyof Sizes, next: string | null) => {
     const updated = { ...sizes, [key]: next };
     setSizes(updated);
-    save.mutate({ sizes: updated }, { onError: () => setSizes(sizes) });
+    save.mutate(
+      { sizes: updated },
+      {
+        onSuccess: () => {
+          setSaved(true);
+          setTimeout(() => setSaved(false), 2400);
+        },
+        onError: () => setSizes(sizes),
+      },
+    );
   };
 
   return (
     <fieldset className="flex flex-col">
-      <legend className="mb-1.5 px-4 text-[13px] font-medium text-muted">
-        Размеры — по желанию, пустые Санта не увидит
+      <legend className="mb-1.5 flex w-full items-center justify-between gap-2 px-4 text-[13px] font-medium text-muted">
+        <span>Размеры — по желанию, пустые Санта не увидит</span>
+        <span aria-live="polite" className="shrink-0">
+          <SaveStatus pending={false} saved={saved} />
+        </span>
       </legend>
       <div className="flex flex-col gap-4 rounded-[var(--radius-card)] bg-raised p-4 shadow-card">
         <Chips

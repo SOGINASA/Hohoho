@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { celebrate } from '@/shared/lib/celebrate';
 import { getErrorMessage } from '@/shared/api';
 import { plural } from '@/shared/lib/plural';
 import { Button } from '@/shared/ui/button';
@@ -40,6 +41,7 @@ export function RunRevealDialog({ groupId, votes, memberCount, onDone }: Props) 
                 reveal.mutate(undefined, {
                   onSuccess: () => {
                     setOpen(false);
+                    celebrate();
                     onDone();
                   },
                   onError: (error) => {

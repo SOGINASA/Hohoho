@@ -1,3 +1,4 @@
+import { Outlet } from 'react-router';
 import { useGroupsQuery } from '@/entities/group';
 import { useDocumentTitle } from '@/shared/lib/document-title';
 import { paths } from '@/shared/routes';
@@ -33,6 +34,7 @@ export function GroupsPage() {
       {groups.isPending && <SkeletonList rows={3} />}
       {groups.isError && <ErrorState error={groups.error} onRetry={() => void groups.refetch()} />}
       {groups.data && (groups.data.length ? <GroupsList groups={groups.data} /> : <GroupsEmptyState />)}
+      <Outlet />
     </PageContainer>
   );
 }
