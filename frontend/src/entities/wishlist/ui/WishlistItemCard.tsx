@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { formatMoney } from '@/shared/lib/money';
 import { shopDomain } from '@/shared/lib/url';
+import { cn } from '@/shared/lib/classnames';
 import { Icon } from '@/shared/ui/icon';
 import type { WishlistItem } from '../model/wishlist.types';
 
@@ -9,14 +10,22 @@ export function WishlistItemCard({
   item,
   index,
   actions,
+  highlight,
 }: {
   item: WishlistItem;
   index: number;
   actions?: ReactNode;
+  /** Только что добавлено или изменено: всплывает и на секунду подсвечивается */
+  highlight?: boolean;
 }) {
   const domain = item.url ? shopDomain(item.url) : null;
   return (
-    <li className="flex gap-3 py-3">
+    <li
+      className={cn(
+        'flex gap-3 py-3',
+        highlight && '-mx-2 rounded-[12px] px-2 motion-safe:animate-[flash-in_1400ms_var(--ease-out)_both]',
+      )}
+    >
       <span aria-hidden className="w-6 shrink-0 pt-0.5 text-right font-hand text-2xl leading-6 text-accent">
         {index + 1}.
       </span>

@@ -275,6 +275,161 @@
   }
 }
 
+/* ───────────── Шторка снизу (Dialog) ─────────────
+   Закрыта: уехала вниз за край экрана, фон прозрачный. Открыта: на месте, фон приглушён.
+   На десктопе вместо выезда — лёгкое увеличение из 96 %. */
+.sheet {
+  --sheet-drag: 0px;
+  transform: translateY(calc(100% + 24px));
+  transition:
+    transform 460ms var(--ease-sheet),
+    opacity 200ms ease;
+  will-change: transform;
+}
+.sheet[data-state='open'] {
+  transform: translateY(var(--sheet-drag));
+}
+.sheet[data-dragging='true'] {
+  transition: none;
+}
+.sheet::backdrop {
+  background: rgb(15 27 45 / 0.34);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+.sheet[data-state='open']::backdrop {
+  opacity: 1;
+}
+@media (min-width: 640px) {
+  .sheet {
+    transform: translateY(12px) scale(0.96);
+    opacity: 0;
+    transition:
+      transform 320ms var(--ease-spring),
+      opacity 200ms ease;
+  }
+  .sheet[data-state='open'] {
+    transform: none;
+    opacity: 1;
+  }
+}
+/* Пока открыта шторка, страница под ней не прокручивается */
+html[data-sheet-open] {
+  overflow: hidden;
+}
+
+/* ───────────── Уведомление сверху ───────────── */
+@keyframes toast-in {
+  from {
+    transform: translateY(calc(-100% - 24px)) scale(0.92);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes toast-out {
+  to {
+    transform: translateY(calc(-100% - 24px)) scale(0.94);
+    opacity: 0;
+  }
+}
+/* Галочка рисуется штрихом */
+@keyframes draw-stroke {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+/* Новый элемент: всплывает и на секунду подсвечивается */
+@keyframes flash-in {
+  0% {
+    transform: translateY(10px);
+    opacity: 0;
+    background-color: var(--accent-tint);
+  }
+  30% {
+    transform: none;
+    opacity: 1;
+    background-color: var(--accent-tint);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+/* Экран появляется мягко, без рывка */
+@keyframes page-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+/* Бумажное конфетти */
+@keyframes confetti-fall {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+.stagger > * {
+  animation: page-in 420ms var(--ease-out) both;
+}
+.stagger > :nth-child(2) {
+  animation-delay: 50ms;
+}
+.stagger > :nth-child(3) {
+  animation-delay: 100ms;
+}
+.stagger > :nth-child(4) {
+  animation-delay: 150ms;
+}
+.stagger > :nth-child(5) {
+  animation-delay: 200ms;
+}
+.stagger > :nth-child(n + 6) {
+  animation-delay: 250ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stagger > * {
+    animation: none;
+  }
+  .sheet,
+  .sheet[data-state='open'] {
+    transform: none;
+  }
+  .sheet {
+    opacity: 0;
+  }
+  .sheet[data-state='open'] {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

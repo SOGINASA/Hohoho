@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { celebrate } from '@/shared/lib/celebrate';
 import { getErrorMessage } from '@/shared/api';
 import { Button } from '@/shared/ui/button';
 import { Icon } from '@/shared/ui/icon';
@@ -28,6 +29,7 @@ export function MarkPurchasedButton({ groupId, purchased }: { groupId: string; p
         mark.mutate(undefined, {
           onSuccess: () => {
             setJustTied(true);
+            celebrate();
             toast('Отмечено. Получатель увидит, что Санта уже купил подарок', 'success');
           },
           onError: (error) => toast(getErrorMessage(error, 'Не получилось, попробуй ещё раз'), 'danger'),

@@ -4,6 +4,7 @@ import { cn } from '@/shared/lib/classnames';
 import { Button } from '@/shared/ui/button';
 import { Dialog } from '@/shared/ui/dialog';
 import { Illustration } from '@/shared/ui/illustration';
+import { toast } from '@/shared/ui/toast';
 import { useRunDraw } from '../model/use-run-draw';
 import { DrawImpossibleNotice } from './DrawImpossibleNotice';
 
@@ -53,6 +54,7 @@ export function RunDrawDialog({
                 draw.mutate(undefined, {
                   onSuccess: () => {
                     setOpen(false);
+                    toast('Бумажки вытянуты! Каждый узнал, кому дарит', 'success');
                     onDone();
                   },
                   onError: () => setOpen(false),

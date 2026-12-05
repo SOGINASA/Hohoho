@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { celebrate } from '@/shared/lib/celebrate';
 import { useParams } from 'react-router';
 import { envelopeSeen, RecipientCard, useMyRecipientQuery } from '@/entities/assignment';
 import { useMyGiftStatusesQuery } from '@/entities/gift';
@@ -72,6 +73,8 @@ export function RecipientPage() {
             envelopeSeen.set(viewerId, groupId);
             setJustOpened(true);
             setOpened(true);
+            // Конфетти — когда бумажка развернётся и станет видно имя
+            setTimeout(() => celebrate(), 450);
           }}
         />
       </PageContainer>

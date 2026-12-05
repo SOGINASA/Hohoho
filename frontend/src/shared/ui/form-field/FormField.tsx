@@ -43,7 +43,11 @@ export function FormField({ label, hint, error, hideLabel, optional, className, 
           </p>
         )}
         {error && (
-          <p id={errorId} className="text-sm text-danger" role="alert">
+          <p
+            id={errorId}
+            className="text-sm text-danger motion-safe:animate-[rise_220ms_var(--ease-out)]"
+            role="alert"
+          >
             {error}
           </p>
         )}

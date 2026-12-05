@@ -6,7 +6,7 @@ export function GroupsList({ groups }: { groups: Group[] }) {
   const archived = groups.filter((group) => group.phase === 'archived');
   return (
     <div className="flex flex-col gap-8">
-      <ul className="flex flex-col gap-4">
+      <ul className="stagger flex flex-col gap-4">
         {active.map((group) => (
           <li key={group.id}>
             <GroupCard group={group} to={paths.group(group.id)} />

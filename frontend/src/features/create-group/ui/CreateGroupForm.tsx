@@ -72,9 +72,11 @@ export function CreateGroupForm({ onCreated }: { onCreated: (group: Group) => vo
           {getErrorMessage(create.error)}
         </p>
       )}
-      <Button type="submit" loading={create.isPending} className="sm:self-start">
-        Создать группу
-      </Button>
+      <div className="pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <Button type="submit" loading={create.isPending} block>
+          Создать группу
+        </Button>
+      </div>
     </form>
   );
 }

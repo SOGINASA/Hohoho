@@ -1,4 +1,5 @@
 import { getErrorMessage } from '@/shared/api';
+import { celebrate } from '@/shared/lib/celebrate';
 import { Button } from '@/shared/ui/button';
 import { Icon } from '@/shared/ui/icon';
 import { Illustration } from '@/shared/ui/illustration';
@@ -25,7 +26,10 @@ export function MarkReceivedButton({ groupId, received }: { groupId: string; rec
       loading={mark.isPending}
       onClick={() =>
         mark.mutate(undefined, {
-          onSuccess: () => toast('Санта узнает, что подарок дошёл', 'success'),
+          onSuccess: () => {
+            celebrate();
+            toast('Санта узнает, что подарок дошёл', 'success');
+          },
           onError: (error) => toast(getErrorMessage(error, 'Не получилось, попробуй ещё раз'), 'danger'),
         })
       }

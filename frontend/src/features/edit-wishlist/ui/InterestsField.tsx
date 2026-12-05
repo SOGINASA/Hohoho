@@ -3,6 +3,7 @@ import { getErrorMessage } from '@/shared/api';
 import { FormField } from '@/shared/ui/form-field';
 import { Textarea } from '@/shared/ui/textarea';
 import { useWishlistPreferences } from '../model/use-wishlist-preferences';
+import { SaveStatus } from './SaveStatus';
 
 /** Чем увлекаешься: подсказка Санте, если конкретных желаний мало. Сохраняется при уходе из поля. */
 export function InterestsField({ groupId, initial }: { groupId: string; initial: string }) {
@@ -23,7 +24,7 @@ export function InterestsField({ groupId, initial }: { groupId: string; initial:
       {
         onSuccess: () => {
           setSaved(true);
-          setTimeout(() => setSaved(false), 2000);
+          setTimeout(() => setSaved(false), 2400);
         },
       },
     );
@@ -34,11 +35,11 @@ export function InterestsField({ groupId, initial }: { groupId: string; initial:
       label="Интересы"
       optional
       hint={
-        save.isPending
-          ? 'сохраняю…'
-          : saved
-            ? 'сохранено'
-            : 'Хобби, любимые вещи — Санте будет от чего оттолкнуться'
+        <SaveStatus
+          pending={save.isPending}
+          saved={saved}
+          idle={'Хобби, любимые вещи — Санте будет от чего оттолкнуться'}
+        />
       }
       error={save.isError ? `${getErrorMessage(save.error)} Текст на месте, попробуй ещё раз.` : null}
     >

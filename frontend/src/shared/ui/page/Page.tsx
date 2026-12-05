@@ -15,7 +15,8 @@ export function PageContainer({
   return (
     <div
       className={cn(
-        'mx-auto w-full px-4 pt-4 pb-8 sm:px-6 lg:px-8 lg:py-10',
+        // Экран появляется мягко; fill-mode backwards — после анимации transform не остаётся
+        'mx-auto w-full px-4 pt-4 pb-8 sm:px-6 lg:px-8 lg:py-10 motion-safe:animate-[page-in_360ms_var(--ease-out)_backwards]',
         wide ? 'max-w-5xl' : 'max-w-3xl',
         className,
       )}

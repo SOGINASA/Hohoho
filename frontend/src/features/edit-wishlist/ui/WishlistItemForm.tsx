@@ -21,10 +21,13 @@ const normalize = (url: string | null | undefined) => {
 interface Props {
   groupId: string;
   item?: WishlistItem;
-  onDone: () => void;
+  /** Сохранено: id нового или изменённого желания — чтобы подсветить его в списке */
+  onDone: (itemId: string) => void;
+  /** Без него кнопки «Отмена» нет: в шторке закрывают крестиком или свайпом */
+  onCancel?: () => void;
 }
 
-export function WishlistItemForm({ groupId, item, onDone }: Props) {
+export function WishlistItemForm({ groupId, item, onDone, onCancel }: Props) {
   const [values, setValues] = useState<WishlistItemInput>({
     title: item?.title ?? '',
     comment: item?.comment ?? '',
@@ -63,14 +66,14 @@ export function WishlistItemForm({ groupId, item, onDone }: Props) {
     const found = validateItem(values);
     setErrors(found);
     if (Object.keys(found).length) return;
-    if (item) update.mutate({ itemId: item.id, input: values }, { onSuccess: onDone });
+    if (item) update.mutate({ itemId: item.id, input: values }, { onSuccess: () => onDone(item.id) });
     else
       add.mutate(values, {
-        onSuccess: () => {
+        onSuccess: (response) => {
           setValues({ title: '', comment: '', url: '', imageUrl: null, price: null });
           setAppliedUrl(null);
           setAutoTitle(null);
-          onDone();
+          onDone(response.item.id);
         },
       });
   };
@@ -150,13 +153,15 @@ export function WishlistItemForm({ groupId, item, onDone }: Props) {
           {getErrorMessage(mutation.error)}
         </p>
       )}
-      <div className="flex gap-2">
-        <Button type="submit" loading={mutation.isPending}>
+      <div className="flex flex-col gap-2 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:flex-row">
+        <Button type="submit" loading={mutation.isPending} block className="sm:w-auto">
           {item ? 'Сохранить' : 'Добавить в список'}
         </Button>
-        <Button variant="ghost" onClick={onDone}>
-          Отмена
-        </Button>
+        {onCancel && (
+          <Button variant="ghost" onClick={onCancel}>
+            Отмена
+          </Button>
+        )}
       </div>
     </form>
   );
