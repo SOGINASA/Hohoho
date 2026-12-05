@@ -85,6 +85,8 @@ class Config:
     APNS_BUNDLE_ID = os.environ.get('APNS_BUNDLE_ID', 'kz.hohoho.app')
     APNS_USE_SANDBOX = os.environ.get('APNS_USE_SANDBOX', 'false').lower() == 'true'
     FRONTEND_DIST = os.environ.get('FRONTEND_DIST') or str(BACKEND_DIR.parent / 'frontend' / 'dist')
+    # Прокси для превью ссылок (Kaspi пускает только из Казахстана): http://user:pass@host:port
+    LINK_PREVIEW_PROXY = os.environ.get('LINK_PREVIEW_PROXY') or None
     ML_DIR = os.environ.get('ML_DIR') or str(BACKEND_DIR.parent / 'ml')
 
     # Как часто организатору обновляется общий прогресс (0 — сразу)

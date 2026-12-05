@@ -2,6 +2,7 @@
 Связь с модулем ml/. Он необязателен: превью ссылок требует только requests и beautifulsoup4,
 оценка подарка — зависимостей из ml/requirements.txt (torch и модели, несколько гигабайт).
 """
+import html
 import importlib.util
 import ipaddress
 import logging
@@ -26,6 +27,11 @@ _executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='gift-ml')
 _scorer = None
 
 
+# Маркетплейсы (Kaspi, Ozon) отвечают ботам ошибкой или пустой страницей — представляемся браузером
+BROWSER_USER_AGENT = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+                      '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36')
+
+
 def link_parser():
     """Загружаем один файл, не весь пакет gift_ml: тот тянет за собой numpy и модель."""
     name = 'gift_link_parser'
@@ -40,24 +46,58 @@ def link_parser():
             except Exception:
                 del sys.modules[name]
                 raise
+            module.USER_AGENT = BROWSER_USER_AGENT
         return sys.modules[name]
+
+
+def _session():
+    """
+    Kaspi отдаёт страницы только из Казахстана: с сервера за границей превью не получится.
+    LINK_PREVIEW_PROXY (http://user:pass@host:port) пускает такие запросы через прокси в KZ.
+    """
+    import requests
+    session = requests.Session()
+    proxy = current_app.config.get('LINK_PREVIEW_PROXY')
+    if proxy:
+        session.proxies = {'http': proxy, 'https': proxy}
+    return session
 
 
 def unavailable_preview():
     return ApiError(422, 'Не получилось прочитать страницу. Впиши название вручную.', 'preview_unavailable')
 
 
+def _is(host, domain):
+    return host == domain or host.endswith('.' + domain)
+
+
 def link_preview(url):
     host = (urlparse(url).hostname or '').lower()
+    site = host.removeprefix('www.')
+    # Ozon и WB закрыты проверкой на бота даже из Казахстана — страницу не грузим, это только лишние секунды
+    if _is(host, 'ozon.kz') or _is(host, 'ozon.ru'):
+        from services.slug_title import ozon_title
+        title = ozon_title(url)
+        if not title:
+            raise ApiError(422, 'Ozon не показывает страницу товара. Впиши название сам — ссылка сохранится.',
+                           'preview_unavailable')
+        return {'title': title[:120], 'price_minor': None, 'currency': None, 'image_url': None, 'site': site}
+    if any(_is(host, domain) for domain in ('wildberries.ru', 'wildberries.kz', 'wb.ru')):
+        raise ApiError(422, 'Wildberries не даёт прочитать страницу товара. Впиши название сам — ссылка сохранится.',
+                       'preview_unavailable')
     try:
         parser = link_parser()
-        info = parser.resolve_link(url)
+        info = parser.resolve_link(url, session=_session())
     except Exception as error:
         if type(error).__name__ == 'UnsafeUrlError':
             raise invalid('Такую ссылку открыть нельзя', 'url')
         log.warning('Превью ссылки не получилось: %s', type(error).__name__)
         raise unavailable_preview()
     if not info.title or info.from_slug:
+        log.info('Превью %s не получилось: %s', host, '; '.join(info.warnings[:1]))
+        if host == 'kaspi.kz' or host.endswith('.kaspi.kz'):
+            raise ApiError(422, 'Kaspi не открывает страницу нашему серверу. Впиши название сам — ссылка сохранится.',
+                           'preview_unavailable')
         raise unavailable_preview()
 
     currency = (info.currency or '').upper()
@@ -66,14 +106,14 @@ def link_preview(url):
     price = None
     if info.price and currency in CURRENCIES and info.price < 10 ** 9:
         price = round(info.price * 100)
-    site = host.removeprefix('www.')
     try:
         ipaddress.ip_address(site)
         site = None
     except ValueError:
         pass
     return {
-        'title': info.title[:120],
+        # Сайты экранируют дважды: «NanoSIM&#43;eSIM» → «NanoSIM+eSIM»
+        'title': html.unescape(info.title)[:120],
         'price_minor': price,
         'currency': currency if price else None,
         'image_url': info.image_url if info.image_url.startswith('https://') and len(info.image_url) <= 500 else None,

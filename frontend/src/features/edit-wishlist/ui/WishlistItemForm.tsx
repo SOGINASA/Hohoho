@@ -103,7 +103,10 @@ export function WishlistItemForm({ groupId, item, onDone, onCancel }: Props) {
           )}
           {!preview.isFetching && preview.isError && (
             <p className="text-sm text-muted">
-              Страницу прочитать не вышло. Название впиши сам, ссылка сохранится.
+              {getErrorMessage(
+                preview.error,
+                'Страницу прочитать не вышло. Название впиши сам, ссылка сохранится.',
+              )}
             </p>
           )}
           {!preview.isFetching && preview.data && (

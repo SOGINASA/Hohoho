@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 const MAX_FLAKES = 60;
 
 /**
- * Снег только в день жеребьёвки и вручения (раздел 7, п. 36).
+ * Снег по переключателю в профиле.
  * Canvas, до 60 снежинок, пауза при скрытой вкладке, при reduced motion не рисуется вовсе.
  */
 export function Snow() {

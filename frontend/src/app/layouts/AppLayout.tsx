@@ -1,6 +1,4 @@
 import { Outlet, useLocation, useMatch, useNavigate } from 'react-router';
-import { useGroupsQuery } from '@/entities/group';
-import { daysUntil } from '@/shared/lib/date';
 import { usePreferences } from '@/shared/lib/preferences';
 import { useTelegramBackButton } from '@/shared/lib/telegram';
 import { paths } from '@/shared/routes';
@@ -14,21 +12,11 @@ const rootNav = [
   { to: paths.profile, label: 'Профиль', icon: 'user' as const },
 ];
 
-/** Снег только в день жеребьёвки или вручения какой-нибудь из групп (раздел 7, п. 36) */
-function useSnowToday() {
-  const snow = usePreferences((state) => state.snow);
-  const groups = useGroupsQuery();
-  if (!snow || !groups.data) return false;
-  return groups.data.some(
-    (group) =>
-      daysUntil(group.drawAt, group.timezone) === 0 || daysUntil(group.exchangeAt, group.timezone) === 0,
-  );
-}
-
 export function AppLayout() {
+  const snow = usePreferences((state) => state.snow);
   const inGroup = useMatch('/groups/:groupId/*');
   const isNewGroup = useMatch(paths.newGroup);
-  const snow = useSnowToday();
+  // Снег — просто по переключателю в профиле
   const navigate = useNavigate();
   const { pathname, key } = useLocation();
   // В Telegram «Назад» — системная кнопка в шапке. На корневых экранах её нет.

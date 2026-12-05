@@ -17,7 +17,7 @@ function SnowToggle() {
   return (
     <List
       header="На этом устройстве"
-      footer="Снег идёт только в день жеребьёвки и в день вручения, и только у тебя."
+      footer="Включил — идёт снег, выключил — не идёт. Только у тебя."
     >
       <ListItem
         icon="snowflake"
