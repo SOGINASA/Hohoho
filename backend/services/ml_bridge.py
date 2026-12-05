@@ -1,0 +1,128 @@
+"""
+Связь с модулем ml/. Он необязателен: превью ссылок требует только requests и beautifulsoup4,
+оценка подарка — зависимостей из ml/requirements.txt (torch и модели, несколько гигабайт).
+"""
+import importlib.util
+import ipaddress
+import logging
+import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
+from pathlib import Path
+from urllib.parse import urlparse
+
+from flask import current_app
+
+from utils.errors import ApiError, invalid
+from utils.validation import CURRENCIES
+
+log = logging.getLogger(__name__)
+
+ASSESS_TIMEOUT = 15
+VERDICT = {'likely': 'good', 'maybe': 'maybe', 'unlikely': 'risky'}
+
+_lock = threading.Lock()
+_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='gift-ml')
+_scorer = None
+
+
+def link_parser():
+    """Загружаем один файл, не весь пакет gift_ml: тот тянет за собой numpy и модель."""
+    name = 'gift_link_parser'
+    with _lock:
+        if name not in sys.modules:
+            path = Path(current_app.config['ML_DIR']) / 'gift_ml' / 'link_parser.py'
+            spec = importlib.util.spec_from_file_location(name, path)
+            module = importlib.util.module_from_spec(spec)
+            sys.modules[name] = module
+            try:
+                spec.loader.exec_module(module)
+            except Exception:
+                del sys.modules[name]
+                raise
+        return sys.modules[name]
+
+
+def unavailable_preview():
+    return ApiError(422, 'Не получилось прочитать страницу. Впиши название вручную.', 'preview_unavailable')
+
+
+def link_preview(url):
+    host = (urlparse(url).hostname or '').lower()
+    try:
+        parser = link_parser()
+        info = parser.resolve_link(url)
+    except Exception as error:
+        if type(error).__name__ == 'UnsafeUrlError':
+            raise invalid('Такую ссылку открыть нельзя', 'url')
+        log.warning('Превью ссылки не получилось: %s', type(error).__name__)
+        raise unavailable_preview()
+    if not info.title or info.from_slug:
+        raise unavailable_preview()
+
+    currency = (info.currency or '').upper()
+    if not currency:
+        currency = 'KZT' if host.endswith('.kz') else 'RUB' if host.endswith('.ru') else ''
+    price = None
+    if info.price and currency in CURRENCIES and info.price < 10 ** 9:
+        price = round(info.price * 100)
+    site = host.removeprefix('www.')
+    try:
+        ipaddress.ip_address(site)
+        site = None
+    except ValueError:
+        pass
+    return {
+        'title': info.title[:120],
+        'price_minor': price,
+        'currency': currency if price else None,
+        'image_url': info.image_url if info.image_url.startswith('https://') and len(info.image_url) <= 500 else None,
+        'site': site,
+    }
+
+
+def _assess(ml_dir, wishlist, gift):
+    global _scorer
+    if ml_dir not in sys.path:
+        sys.path.append(ml_dir)
+    from gift_ml import GiftInput, GiftScorer
+    if _scorer is None:
+        _scorer = GiftScorer.load()
+    return _scorer.assess(wishlist, GiftInput(**gift))
+
+
+def assess_gift(membership, budget_minor, gift):
+    """Оценить подарок по вишлисту получателя. Имя получателя в модель не передаётся."""
+    sizes = ', '.join(filter(None, [membership.size_clothing, membership.size_shoes, membership.size_ring]))
+    wishlist = {
+        'items': [{'title': i.title, 'comment': i.comment or '', 'link': i.url or ''} for i in membership.items],
+        'do_not_gift': membership.do_not_gift or '',
+        'interests': membership.interests or '',
+        'sizes': sizes,
+        'budget': budget_minor / 100,
+    }
+    future = _executor.submit(_assess, str(current_app.config['ML_DIR']), wishlist, gift)
+    try:
+        result = future.result(timeout=ASSESS_TIMEOUT)
+    except FutureTimeout:
+        future.cancel()
+        raise ApiError(503, 'Помощник не отвечает, попробуй чуть позже', 'ml_unavailable')
+    except Exception as error:
+        if type(error).__name__ == 'AssessmentError':
+            raise invalid(str(error))
+        log.warning('Помощник подарка недоступен: %s: %s', type(error).__name__, error)
+        raise ApiError(503, 'Помощник не отвечает, попробуй чуть позже', 'ml_unavailable')
+    return to_frontend(result)
+
+
+def to_frontend(result):
+    reasons = [{'kind': 'match', 'text': f'Похоже на «{m.wishlist_item}» из вишлиста'} for m in result.matches]
+    reasons += [{'kind': 'budget' if c.type == 'over_budget' else 'conflict', 'text': c.detail}
+                for c in result.conflicts]
+    reasons += [{'kind': 'note', 'text': text} for text in result.reasons]
+    return {
+        'score': round(result.probability * 100),
+        'verdict': VERDICT[result.verdict],
+        'reasons': reasons,
+        'limitations': ' '.join(result.limitations) or None,
+    }

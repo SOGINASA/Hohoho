@@ -42,7 +42,15 @@ def _cors_origins():
     raw = os.environ.get('CORS_ORIGINS')
     if raw:
         return [o.strip() for o in raw.split(',') if o.strip()]
-    return ['http://localhost:3000', 'http://localhost:5173', 'http://127.0.0.1:3000']
+    return ['http://localhost:3000', 'http://localhost:5173', 'http://127.0.0.1:3000', 'http://127.0.0.1:5173']
+
+
+def _quiet_hours(value):
+    """'23-9' → (23, 9); пустая строка отключает тихие часы."""
+    if not value.strip():
+        return None
+    start, end = (int(part) % 24 for part in value.split('-', 1))
+    return (start, end) if start != end else None
 
 
 class Config:
@@ -60,6 +68,32 @@ class Config:
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=24)
     JWT_REFRESH_TOKEN_EXPIRES = timedelta(days=30)
 
+    MAX_CONTENT_LENGTH = 8 * 1024 * 1024
+
+    # Адреса: приложения (ссылка в уведомлениях) и API, если он на другом домене (для картинок)
+    PUBLIC_APP_URL = os.environ.get('PUBLIC_APP_URL', '')
+    PUBLIC_API_URL = os.environ.get('PUBLIC_API_URL', '')
+    FRONTEND_DIST = os.environ.get('FRONTEND_DIST') or str(BACKEND_DIR.parent / 'frontend' / 'dist')
+    ML_DIR = os.environ.get('ML_DIR') or str(BACKEND_DIR.parent / 'ml')
+
+    # Как часто организатору обновляется общий прогресс (0 — сразу)
+    PROGRESS_REFRESH_SECONDS = int(os.environ.get('PROGRESS_REFRESH_SECONDS', '3600'))
+
+    # Уведомления
+    RUN_WORKER = os.environ.get('RUN_WORKER', 'true').lower() == 'true'
+    REMINDER_DAYS_BEFORE = int(os.environ.get('REMINDER_DAYS_BEFORE', '3'))
+    NOTIFY_QUIET_HOURS = _quiet_hours(os.environ.get('NOTIFY_QUIET_HOURS', '23-9'))
+    SMTP_HOST = os.environ.get('SMTP_HOST', '')
+    SMTP_PORT = int(os.environ.get('SMTP_PORT', '587'))
+    SMTP_USER = os.environ.get('SMTP_USER', '')
+    SMTP_PASSWORD = os.environ.get('SMTP_PASSWORD', '')
+    SMTP_FROM = os.environ.get('SMTP_FROM', '')
+    SMTP_STARTTLS = os.environ.get('SMTP_STARTTLS', 'true').lower() == 'true'
+
+    # Telegram (бот и Mini App)
+    TELEGRAM_BOT_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN', '')
+    TELEGRAM_BOT_USERNAME = os.environ.get('TELEGRAM_BOT_USERNAME', '').lstrip('@')
+
 
 class DevelopmentConfig(Config):
     """Конфигурация для разработки"""
@@ -74,6 +108,15 @@ class TestingConfig(Config):
         if os.environ.get('TEST_DATABASE_URL') else 'sqlite:///:memory:'
     )
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(minutes=5)
+    # Тесты не зависят от backend/.env
+    PUBLIC_APP_URL = PUBLIC_API_URL = ''
+    FRONTEND_DIST = str(BACKEND_DIR / 'tests' / 'no-frontend')
+    PROGRESS_REFRESH_SECONDS = 0
+    RUN_WORKER = False
+    REMINDER_DAYS_BEFORE = 3
+    NOTIFY_QUIET_HOURS = None
+    SMTP_HOST = ''
+    TELEGRAM_BOT_TOKEN = TELEGRAM_BOT_USERNAME = ''
 
 
 class ProductionConfig(Config):

@@ -9,34 +9,23 @@ from datetime import timedelta
 # Добавляем корень проекта в sys.path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
-from flask import Flask
-from flask_jwt_extended import JWTManager, create_access_token, create_refresh_token
+from flask_jwt_extended import create_access_token, create_refresh_token
+from app import create_app
 from models import db as _db
 from models import User
 from config import TestingConfig
 
 
+class AppTestConfig(TestingConfig):
+    SECRET_KEY = 'test-secret-key-long-enough-for-hmac-sha256'
+    JWT_SECRET_KEY = 'test-jwt-secret-long-enough-for-hmac-sha256'
+    JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)
+    JWT_REFRESH_TOKEN_EXPIRES = timedelta(days=1)
+
+
 def create_test_app():
-    """Создать Flask-приложение для тестов."""
-    app = Flask(__name__)
-    app.config['TESTING'] = True
-    app.config['SQLALCHEMY_DATABASE_URI'] = TestingConfig.SQLALCHEMY_DATABASE_URI
-    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-    app.config['SECRET_KEY'] = 'test-secret'
-    app.config['JWT_SECRET_KEY'] = 'test-jwt-secret'
-    app.config['JWT_ACCESS_TOKEN_EXPIRES'] = timedelta(hours=1)
-    app.config['JWT_REFRESH_TOKEN_EXPIRES'] = timedelta(days=1)
-
-    _db.init_app(app)
-    JWTManager(app)
-
-    from routes.auth import auth_bp
-    from routes.admin import admin_bp
-
-    app.register_blueprint(auth_bp, url_prefix='/api/auth')
-    app.register_blueprint(admin_bp, url_prefix='/api/admin')
-
-    return app
+    """То же приложение, что и в бою, с тестовой конфигурацией."""
+    return create_app(AppTestConfig)
 
 
 @pytest.fixture(scope='session')
