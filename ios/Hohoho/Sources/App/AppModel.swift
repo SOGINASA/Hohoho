@@ -159,10 +159,17 @@ final class AppModel {
         guard let index = parts.firstIndex(of: "groups"), parts.indices.contains(index + 1) else { return }
         let groupId = parts[index + 1]
         let chat = parts.indices.contains(index + 2) && parts[index + 2] == "chat"
+        // ?with=santa — диалог со своим Сантой (я в нём получатель), ?with=recipient — с тем, кому дарю
+        let with = URLComponents(string: raw)?.queryItems?.first { $0.name == "with" }?.value
+        let role: ConversationRole? = with == "santa" ? .recipient : with == "recipient" ? .giver : nil
         Task {
             guard let group = try? await api.group(groupId) else { return }
             tab = .groups
-            groupsPath = chat ? [.group(group), .chat(group)] : [.group(group)]
+            if chat {
+                groupsPath = [.group(group), role.map { .chatAs(group, $0) } ?? .chat(group)]
+            } else {
+                groupsPath = [.group(group)]
+            }
         }
     }
 

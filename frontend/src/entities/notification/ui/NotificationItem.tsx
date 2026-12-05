@@ -17,7 +17,9 @@ const ICONS: Record<string, IconName> = {
 
 function target(item: AppNotification): string | null {
   if (!item.groupId) return null;
-  if (item.kind.startsWith('message_')) return paths.chat(item.groupId);
+  // Пишет Санта — открыть диалог с Сантой; пишет получатель — диалог с тем, кому даришь
+  if (item.kind === 'message_from_santa') return paths.chatWith(item.groupId, 'santa');
+  if (item.kind === 'message_from_recipient') return paths.chatWith(item.groupId, 'recipient');
   return paths.group(item.groupId);
 }
 

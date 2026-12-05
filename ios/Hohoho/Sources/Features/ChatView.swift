@@ -3,6 +3,8 @@ import SwiftUI
 /// Две анонимные переписки: со своим Сантой и со своим получателем
 struct ChatView: View {
     let group: Group
+    /// Какой диалог открыть первым; без него — где есть непрочитанное
+    var preferredRole: ConversationRole? = nil
     @Environment(AppModel.self) private var app
     @State private var conversations: [Conversation] = []
     @State private var selected: String?
@@ -109,7 +111,8 @@ struct ChatView: View {
         do {
             conversations = try await app.api.conversations(group.id)
             if selected == nil {
-                selected = (conversations.first { $0.unreadCount > 0 } ?? conversations.first)?.id
+                let preferred = preferredRole.flatMap { role in conversations.first { $0.myRole == role } }
+                selected = (preferred ?? conversations.first { $0.unreadCount > 0 } ?? conversations.first)?.id
             }
         } catch {
             app.toasts.error(error)

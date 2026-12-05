@@ -67,3 +67,17 @@ describe('анонимность', () => {
     expect(screen.getByRole('img', { name: 'Тайный Санта' })).toBeInTheDocument();
   });
 });
+
+describe('нужный диалог по ссылке', () => {
+  it('«Написать Санте» открывает диалог с Сантой, «Спросить анонимно» — с получателем', async () => {
+    await drawAsOrganizer();
+    await signInAs('boris');
+    const { router } = renderApp('/groups/g1/chat?with=santa');
+    expect(await screen.findByText('Твой Тайный Санта')).toBeInTheDocument();
+    const santaPath = router.state.location.pathname;
+
+    await router.navigate('/groups/g1/chat?with=recipient');
+    expect(await screen.findByText('Не знает, что пишешь ты')).toBeInTheDocument();
+    expect(router.state.location.pathname).not.toBe(santaPath);
+  });
+});

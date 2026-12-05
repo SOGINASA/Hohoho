@@ -342,7 +342,15 @@ struct AppNotification: Codable, Identifiable, Equatable {
         }
     }
 
-    var opensChat: Bool { kind.hasPrefix("message_") }
+    /// Куда ведёт нажатие: диалог с Сантой, с тем, кому даришь, или сама группа
+    var path: String? {
+        guard let groupId else { return nil }
+        switch kind {
+        case "message_from_santa": return "/groups/\(groupId)/chat?with=santa"
+        case "message_from_recipient": return "/groups/\(groupId)/chat?with=recipient"
+        default: return "/groups/\(groupId)"
+        }
+    }
 }
 
 struct NotificationFeed: Codable, Equatable {

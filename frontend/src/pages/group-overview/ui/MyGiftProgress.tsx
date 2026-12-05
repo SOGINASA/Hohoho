@@ -50,7 +50,7 @@ export function MyGiftProgress({ groupId }: { groupId: string }) {
             ) : (
               <SendThanksDialog groupId={groupId} />
             ))}
-          <ButtonLink to={paths.chat(groupId)} variant="ghost" size="sm" className="self-start">
+          <ButtonLink to={paths.chatWith(groupId, 'santa')} variant="ghost" size="sm" className="self-start">
             Написать Санте
           </ButtonLink>
         </Card>

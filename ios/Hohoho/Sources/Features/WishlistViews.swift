@@ -27,7 +27,7 @@ struct RecipientView: View {
                         RecipientWishlist(wishlist: recipient.wishlist, budget: group.budget)
                             .appearRise(delay: 0.35)
                         HStack(spacing: 10) {
-                            NavigationLink(value: GroupRoute.chat(group)) {
+                            NavigationLink(value: GroupRoute.chatAs(group, .giver)) {
                                 Label("Спросить анонимно", systemImage: "bubble.left")
                             }
                             .buttonStyle(.secondaryWide)

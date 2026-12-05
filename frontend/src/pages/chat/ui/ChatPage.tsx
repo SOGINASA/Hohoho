@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Navigate, useParams } from 'react-router';
+import { Navigate, useParams, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   conversationKeys,
@@ -24,6 +24,7 @@ import { MessageList } from './MessageList';
 
 export function ChatPage() {
   const { groupId = '', conversationId } = useParams();
+  const [search] = useSearchParams();
   const viewerId = useViewerId();
   const queryClient = useQueryClient();
   const { data: group } = useGroupQuery(groupId);
@@ -74,9 +75,12 @@ export function ChatPage() {
     );
   }
 
-  const first = conversations.data[0];
   if (!conversationId || !active) {
-    return first ? <Navigate to={paths.chat(groupId, first.id)} replace /> : null;
+    // ?with=santa — диалог, где я получатель (пишу своему Санте); ?with=recipient — где я дарю
+    const want = search.get('with');
+    const role = want === 'santa' ? 'recipient' : want === 'recipient' ? 'giver' : null;
+    const target = (role && conversations.data.find((item) => item.myRole === role)) ?? conversations.data[0];
+    return target ? <Navigate to={paths.chat(groupId, target.id)} replace /> : null;
   }
 
   return (

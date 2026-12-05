@@ -95,7 +95,7 @@ export function RecipientPage() {
             {gifts.data && (
               <MarkPurchasedButton groupId={groupId} purchased={gifts.data.outgoing !== 'pending'} />
             )}
-            <ButtonLink to={paths.chat(groupId)} variant="ghost">
+            <ButtonLink to={paths.chatWith(groupId, 'recipient')} variant="ghost">
               <Icon name="mitten" size={20} /> Спросить анонимно
             </ButtonLink>
             {featureFlags.giftAssistant && (

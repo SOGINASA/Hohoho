@@ -12,6 +12,8 @@ export const paths = {
   recipient: (groupId: string) => `/groups/${groupId}/recipient`,
   chat: (groupId: string, conversationId?: string) =>
     conversationId ? `/groups/${groupId}/chat/${conversationId}` : `/groups/${groupId}/chat`,
+  /** Нужный из двух диалогов группы: santa — со своим Сантой, recipient — с тем, кому даришь */
+  chatWith: (groupId: string, with_: 'santa' | 'recipient') => `/groups/${groupId}/chat?with=${with_}`,
   giftAssistant: (groupId: string) => `/groups/${groupId}/gift-assistant`,
   reveal: (groupId: string) => `/groups/${groupId}/reveal`,
   profile: '/profile',

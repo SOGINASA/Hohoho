@@ -57,9 +57,7 @@ struct NotificationsSheet: View {
                             ForEach(feed.notifications) { item in
                                 Button {
                                     dismiss()
-                                    if let groupId = item.groupId {
-                                        app.openNotification(item.opensChat ? "/groups/\(groupId)/chat" : "/groups/\(groupId)")
-                                    }
+                                    app.openNotification(item.path)
                                 } label: { NotificationRow(item: item) }
                                 .buttonStyle(.plain)
                                 .disabled(item.groupId == nil)

@@ -67,7 +67,13 @@ def apns_configured():
 def payload_for(text, events):
     base = (current_app.config.get('PUBLIC_APP_URL') or '').rstrip('/')
     group_id = next((group for _, group in events if group), None)
+    kinds = {kind for kind, group in events if group == group_id}
     path = f'/groups/{group_id}' if group_id else '/groups'
+    # Сообщение в чате — сразу в нужный диалог: от Санты или от того, кому даришь
+    if group_id and kinds == {'message_from_santa'}:
+        path += '/chat?with=santa'
+    elif group_id and kinds == {'message_from_recipient'}:
+        path += '/chat?with=recipient'
     return {
         'title': 'Hohoho',
         'body': text,

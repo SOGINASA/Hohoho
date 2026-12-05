@@ -150,3 +150,11 @@ def test_real_web_push_is_encrypted_and_dead_subscriptions_removed(client, monke
     status['code'] = 410
     assert people[0].post('/push/test').get_json()['delivered'] == 0
     assert PushSubscription.query.count() == 0
+
+
+def test_chat_push_opens_the_right_dialog(client):
+    from services.push import payload_for
+    with client.application.app_context():
+        assert payload_for('x', [('message_from_santa', 'g1')])['url'].endswith('/groups/g1/chat?with=santa')
+        assert payload_for('x', [('message_from_recipient', 'g1')])['url'].endswith('/groups/g1/chat?with=recipient')
+        assert payload_for('x', [('draw', 'g1')])['url'].endswith('/groups/g1')

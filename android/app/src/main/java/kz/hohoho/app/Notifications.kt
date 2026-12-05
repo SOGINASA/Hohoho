@@ -146,7 +146,11 @@ object NotificationPoller {
     private fun target(item: JSONObject): String? {
         if (item.isNull("group_id")) return null
         val group = item.opt("group_id").toString()
-        return if (item.optString("kind").startsWith("message_")) "/groups/$group/chat" else "/groups/$group"
+        return when (item.optString("kind")) {
+            "message_from_santa" -> "/groups/$group/chat?with=santa"
+            "message_from_recipient" -> "/groups/$group/chat?with=recipient"
+            else -> "/groups/$group"
+        }
     }
 
     private fun show(context: Context, manager: NotificationManager, id: Int, title: String, text: String, path: String?) {

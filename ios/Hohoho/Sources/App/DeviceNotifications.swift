@@ -99,9 +99,7 @@ enum DeviceNotifier {
                 content.title = item.groupName ?? "Hohoho"
                 content.body = item.text
                 content.threadIdentifier = item.groupId ?? "hohoho"
-                if let groupId = item.groupId {
-                    content.userInfo = ["url": item.opensChat ? "/groups/\(groupId)/chat" : "/groups/\(groupId)"]
-                }
+                if let path = item.path { content.userInfo = ["url": path] }
             } else {
                 content.title = "Hohoho"
                 content.body = "Новых событий: \(fresh.count). Открой, чтобы посмотреть."
