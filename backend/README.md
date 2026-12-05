@@ -138,9 +138,15 @@ NOTIFY_QUIET_HOURS=          # уведомления уходят и ночью
 
 ## [ML] Помощник подарка (бонус)
 
-`POST /api/groups/<id>/gift-assessment` использует `../ml`. Нужны зависимости `pip install -r ../ml/requirements.txt`
-(torch, несколько гигабайт с моделями) и сборка фронтенда с `VITE_FEATURE_GIFT_ASSISTANT=true`.
-Без них эндпоинт отвечает 503, остальное работает. В Docker-образ эти зависимости не входят.
+`POST /api/groups/<id>/gift-assessment` использует модель из `../ml`. Кнопка на сайте появляется при сборке
+фронтенда с `VITE_FEATURE_GIFT_ASSISTANT=true`. Если модели нет, эндпоинт отвечает 503, остальное работает.
+
+- **Docker.** Модель работает в отдельном сервисе `ml` ([../ml/server.py](../ml/server.py), цель `ml`
+  в [Dockerfile](Dockerfile)), API обращается к нему по `ML_SERVICE_URL`. Модели e5 и CLIP занимают ~1,8 ГБ
+  памяти: в одном процессе, а не в каждом из воркеров gunicorn. Сервис запускается с профилем compose `ml`,
+  при автодеплое его включает та же переменная `VITE_FEATURE_GIFT_ASSISTANT`, см. [../deploy/README.md](../deploy/README.md).
+- **Без Docker.** Без `ML_SERVICE_URL` модель загружается в процесс API: `pip install -r ../ml/requirements.txt`
+  (torch и ~1 ГБ моделей при первом запросе).
 
 ## Тесты
 

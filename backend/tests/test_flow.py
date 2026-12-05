@@ -1,4 +1,5 @@
 """Весь сценарий из ТЗ через API, с проверкой прав и анонимности."""
+import base64
 import io
 import json
 from datetime import datetime
@@ -419,3 +420,90 @@ class TestGiftAssessment:
 
         monkeypatch.setattr('services.ml_bridge._assess', missing)
         assert people[0].post(path, json=body).status_code == 503
+
+
+class FakeResponse:
+    def __init__(self, status, body):
+        self.status_code = status
+        self.body = body
+
+    def json(self):
+        return self.body
+
+
+ASSESSMENT = {
+    'probability': 0.734, 'verdict': 'likely', 'gift': {'source': 'text', 'title': 'Каркассон'},
+    'matches': [{'wishlist_item': 'Каркассон', 'similarity': 0.97}],
+    'conflicts': [{'type': 'over_budget', 'detail': 'Цена 12 000 выше бюджета 10 000 на 20%'}],
+    'reasons': ['Совпадает с интересами: «настолки»'],
+    'limitations': ['Оценка — подсказка модели', 'Цена не указана'],
+    'model_version': 'test',
+}
+
+
+class TestGiftAssessmentService:
+    """API ходит в сервис ml (ml/server.py) по ML_SERVICE_URL."""
+
+    def drawn(self, client, app, monkeypatch, respond):
+        """respond — функция или список функций: ответ сервиса на каждый следующий вызов."""
+        monkeypatch.setitem(app.config, 'ML_SERVICE_URL', 'http://ml:8000/')
+        calls = []
+        responses = respond if isinstance(respond, list) else None
+
+        def post(url, json, timeout):
+            calls.append({'url': url, 'json': json})
+            return responses[len(calls) - 1]() if responses else respond()
+
+        monkeypatch.setattr('requests.post', post)
+        group, people = make_group(client)
+        people[0].post(f'/groups/{group["id"]}/draw')
+        return f'/groups/{group["id"]}/gift-assessment', people, calls
+
+    def test_description_goes_to_service_without_recipient_name(self, client, app, monkeypatch):
+        path, people, calls = self.drawn(client, app, monkeypatch, lambda: FakeResponse(200, {'assessment': ASSESSMENT}))
+        response = people[0].post(path, json={'kind': 'description', 'value': 'настольная игра'})
+        assert response.status_code == 200
+        assert response.get_json()['assessment'] == {
+            'score': 73, 'verdict': 'good',
+            'reasons': [{'kind': 'match', 'text': 'Похоже на «Каркассон» из вишлиста'},
+                        {'kind': 'budget', 'text': 'Цена 12 000 выше бюджета 10 000 на 20%'},
+                        {'kind': 'note', 'text': 'Совпадает с интересами: «настолки»'}],
+            'limitations': 'Оценка — подсказка модели Цена не указана',
+        }
+        [call] = calls
+        assert call['url'] == 'http://ml:8000/assess'
+        assert call['json']['gift'] == {'source': 'text', 'text': 'настольная игра'}
+        assert set(call['json']['wishlist']) == {'items', 'do_not_gift', 'interests', 'sizes', 'budget'}
+        names = ('Aigerim', 'Boris', 'Vika', 'Gosha')
+        assert not any(name in json.dumps(call['json'], ensure_ascii=False) for name in names)
+
+    def test_photo_is_sent_as_base64(self, client, app, monkeypatch):
+        path, people, calls = self.drawn(client, app, monkeypatch, lambda: FakeResponse(200, {'assessment': ASSESSMENT}))
+        photo = jpeg().getvalue()
+        response = people[0].post(path, data={'kind': 'photo', 'file': (io.BytesIO(photo), 'gift.jpg')},
+                                  content_type='multipart/form-data')
+        assert response.status_code == 200
+        gift = calls[0]['json']['gift']
+        assert gift['source'] == 'image' and 'image' not in gift
+        assert base64.b64decode(gift['image_base64']) == photo
+
+    def test_input_error_is_shown_to_user(self, client, app, monkeypatch):
+        path, people, _ = self.drawn(client, app, monkeypatch,
+                                     lambda: FakeResponse(422, {'error': 'Не удалось прочитать изображение'}))
+        response = people[0].post(path, json={'kind': 'description', 'value': 'настольная игра'})
+        assert response.status_code == 400
+        assert response.get_json()['error'] == 'Не удалось прочитать изображение'
+
+    def test_service_down_or_broken_gives_503(self, client, app, monkeypatch):
+        import requests
+
+        def refused():
+            raise requests.ConnectionError('ml')
+
+        responses = [refused, lambda: FakeResponse(503, {'error': 'Модель ещё загружается'}),
+                     lambda: FakeResponse(500, None), lambda: FakeResponse(200, {'assessment': {'verdict': 'x'}})]
+        path, people, _ = self.drawn(client, app, monkeypatch, responses)
+        for _ in responses:
+            response = people[0].post(path, json={'kind': 'description', 'value': 'настольная игра'})
+            assert response.status_code == 503
+            assert response.get_json()['code'] == 'ml_unavailable'

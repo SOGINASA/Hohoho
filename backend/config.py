@@ -88,6 +88,8 @@ class Config:
     # Прокси для превью ссылок (Kaspi пускает только из Казахстана): http://user:pass@host:port
     LINK_PREVIEW_PROXY = os.environ.get('LINK_PREVIEW_PROXY') or None
     ML_DIR = os.environ.get('ML_DIR') or str(BACKEND_DIR.parent / 'ml')
+    # Сервис помощника подарка (ml/server.py). Без адреса модель загружается в процесс API из ML_DIR.
+    ML_SERVICE_URL = os.environ.get('ML_SERVICE_URL') or None
 
     # Как часто организатору обновляется общий прогресс (0 — сразу)
     PROGRESS_REFRESH_SECONDS = int(os.environ.get('PROGRESS_REFRESH_SECONDS', '3600'))

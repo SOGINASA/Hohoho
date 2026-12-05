@@ -1,7 +1,9 @@
 """
-Связь с модулем ml/. Он необязателен: превью ссылок требует только requests и beautifulsoup4,
-оценка подарка — зависимостей из ml/requirements.txt (torch и модели, несколько гигабайт).
+Связь с модулем ml/. Он необязателен: превью ссылок требует только requests и beautifulsoup4.
+Оценку подарка делает сервис ml по адресу ML_SERVICE_URL (так в docker-compose.yml), а без него —
+модель в этом же процессе, если стоят зависимости из ml/requirements.txt (torch и модели, несколько гигабайт).
 """
+import base64
 import html
 import importlib.util
 import ipaddress
@@ -121,6 +123,10 @@ def link_preview(url):
     }
 
 
+def ml_unavailable():
+    return ApiError(503, 'Помощник не отвечает, попробуй чуть позже', 'ml_unavailable')
+
+
 def _assess(ml_dir, wishlist, gift):
     global _scorer
     if ml_dir not in sys.path:
@@ -128,7 +134,48 @@ def _assess(ml_dir, wishlist, gift):
     from gift_ml import GiftInput, GiftScorer
     if _scorer is None:
         _scorer = GiftScorer.load()
-    return _scorer.assess(wishlist, GiftInput(**gift))
+    return _scorer.assess(wishlist, GiftInput(**gift)).to_dict()
+
+
+def _assess_in_process(wishlist, gift):
+    """Модель в этом же процессе: для запуска без Docker, когда зависимости ml/ стоят рядом."""
+    future = _executor.submit(_assess, str(current_app.config['ML_DIR']), wishlist, gift)
+    try:
+        return future.result(timeout=ASSESS_TIMEOUT)
+    except FutureTimeout:
+        future.cancel()
+        raise ml_unavailable()
+    except Exception as error:
+        if type(error).__name__ == 'AssessmentError':
+            raise invalid(str(error))
+        log.warning('Помощник подарка недоступен: %s: %s', type(error).__name__, error)
+        raise ml_unavailable()
+
+
+def _assess_remote(base_url, wishlist, gift):
+    """Модель в сервисе ml (ml/server.py): моделям нужно ~1,8 ГБ, их держит один процесс на все воркеры."""
+    import requests
+    gift = dict(gift)
+    if gift.get('image') is not None:
+        gift['image_base64'] = base64.b64encode(gift.pop('image')).decode('ascii')
+    try:
+        response = requests.post(f'{base_url.rstrip("/")}/assess', json={'wishlist': wishlist, 'gift': gift},
+                                 timeout=(3, ASSESS_TIMEOUT))
+    except requests.RequestException as error:
+        log.warning('Сервис помощника подарка недоступен: %s', type(error).__name__)
+        raise ml_unavailable()
+    try:
+        body = response.json()
+    except ValueError:
+        body = None
+    if not isinstance(body, dict):
+        body = {}
+    if response.status_code == 422 and isinstance(body.get('error'), str):
+        raise invalid(body['error'])
+    if response.status_code != 200 or not isinstance(body.get('assessment'), dict):
+        log.warning('Сервис помощника подарка ответил %s: %s', response.status_code, body.get('error'))
+        raise ml_unavailable()
+    return body['assessment']
 
 
 def assess_gift(membership, budget_minor, gift):
@@ -141,28 +188,27 @@ def assess_gift(membership, budget_minor, gift):
         'sizes': sizes,
         'budget': budget_minor / 100,
     }
-    future = _executor.submit(_assess, str(current_app.config['ML_DIR']), wishlist, gift)
+    service_url = current_app.config.get('ML_SERVICE_URL')
+    if service_url:
+        result = _assess_remote(service_url, wishlist, gift)
+    else:
+        result = _assess_in_process(wishlist, gift)
     try:
-        result = future.result(timeout=ASSESS_TIMEOUT)
-    except FutureTimeout:
-        future.cancel()
-        raise ApiError(503, 'Помощник не отвечает, попробуй чуть позже', 'ml_unavailable')
-    except Exception as error:
-        if type(error).__name__ == 'AssessmentError':
-            raise invalid(str(error))
-        log.warning('Помощник подарка недоступен: %s: %s', type(error).__name__, error)
-        raise ApiError(503, 'Помощник не отвечает, попробуй чуть позже', 'ml_unavailable')
-    return to_frontend(result)
+        return to_frontend(result)
+    except (KeyError, TypeError) as error:
+        log.warning('Помощник подарка вернул неожиданный ответ: %s: %s', type(error).__name__, error)
+        raise ml_unavailable()
 
 
 def to_frontend(result):
-    reasons = [{'kind': 'match', 'text': f'Похоже на «{m.wishlist_item}» из вишлиста'} for m in result.matches]
-    reasons += [{'kind': 'budget' if c.type == 'over_budget' else 'conflict', 'text': c.detail}
-                for c in result.conflicts]
-    reasons += [{'kind': 'note', 'text': text} for text in result.reasons]
+    """Assessment.to_dict() из ml/ → формат фронтенда и iOS."""
+    reasons = [{'kind': 'match', 'text': f'Похоже на «{m["wishlist_item"]}» из вишлиста'} for m in result['matches']]
+    reasons += [{'kind': 'budget' if c['type'] == 'over_budget' else 'conflict', 'text': c['detail']}
+                for c in result['conflicts']]
+    reasons += [{'kind': 'note', 'text': text} for text in result['reasons']]
     return {
-        'score': round(result.probability * 100),
-        'verdict': VERDICT[result.verdict],
+        'score': round(result['probability'] * 100),
+        'verdict': VERDICT[result['verdict']],
         'reasons': reasons,
-        'limitations': ' '.join(result.limitations) or None,
+        'limitations': ' '.join(result['limitations']) or None,
     }

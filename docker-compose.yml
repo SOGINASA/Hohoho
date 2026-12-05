@@ -51,6 +51,8 @@ services:
       <<: *backend-env
       # Воркер вынесен в отдельный сервис
       RUN_WORKER: "false"
+      # Помощник подарка. Если сервис ml не запущен, оценка отвечает 503 «Помощник не отвечает»
+      ML_SERVICE_URL: http://ml:8000
     # Прямой доступ к API для nginx сервера (location /hoho/), только с самого сервера
     ports:
       - "127.0.0.1:${BACKEND_PORT:-1337}:1337"
@@ -77,6 +79,28 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+
+  # Помощник подарка: модели e5 и CLIP в одном процессе, ~1,8 ГБ памяти. Запускается только с профилем ml.
+  # Автодеплой включает его вместе с кнопкой на сайте переменной VITE_FEATURE_GIFT_ASSISTANT=true в GitHub.
+  # Локально: COMPOSE_PROFILES=ml в .env (первая сборка скачивает ~2 ГБ).
+  ml:
+    profiles: ["ml"]
+    image: ${ML_IMAGE:-hohoho-ml:local}
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: ml
+    # Потолок памяти: если модели вырастут, перезапустится этот контейнер, а не пострадают соседи по серверу
+    mem_limit: ${ML_MEMORY_LIMIT:-3g}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      # Загрузка моделей с диска и прогрев
+      start_period: 150s
     restart: unless-stopped
     logging: *logging
 

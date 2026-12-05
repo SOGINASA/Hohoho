@@ -49,6 +49,7 @@ jobs:
     outputs:
       backend: ${{ steps.names.outputs.backend }}
       frontend: ${{ steps.names.outputs.frontend }}
+      ml: ${{ steps.names.outputs.ml }}
     steps:
       - uses: actions/checkout@v4
 
@@ -58,6 +59,7 @@ jobs:
           prefix="ghcr.io/${GITHUB_REPOSITORY,,}"
           echo "backend=$prefix-backend:$GITHUB_SHA" >> "$GITHUB_OUTPUT"
           echo "frontend=$prefix-frontend:$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          echo "ml=$prefix-ml:$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v3
 
@@ -89,6 +91,18 @@ jobs:
             VITE_DEMO_ACCOUNTS=${{ vars.VITE_DEMO_ACCOUNTS || 'true' }}
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,scope=frontend,mode=max
+
+      # Помощник подарка: torch и модели. Слои с ними берутся из кэша, пока не меняется ml/requirements.txt.
+      # При сборке модель проверяется на тексте и фото (python server.py --check).
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          target: ml
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.names.outputs.ml }}
+          cache-from: type=gha,scope=ml
+          cache-to: type=gha,scope=ml,mode=max
 
   deploy:
     needs: images
@@ -146,10 +160,13 @@ jobs:
           GHCR_USER: ${{ github.actor }}
           BACKEND_IMAGE: ${{ needs.images.outputs.backend }}
           FRONTEND_IMAGE: ${{ needs.images.outputs.frontend }}
+          ML_IMAGE: ${{ needs.images.outputs.ml }}
+          # Одна переменная включает и кнопку на сайте, и сервис ml на сервере (~1,8 ГБ памяти)
+          GIFT_ASSISTANT: ${{ vars.VITE_FEATURE_GIFT_ASSISTANT == 'true' }}
         run: |
           printf '%s' "$GHCR_TOKEN" |
             ssh vps "cd '$DEPLOY_PATH' && docker --config .docker login ghcr.io -u '$GHCR_USER' --password-stdin"
-          ssh vps "cd '$DEPLOY_PATH' && DOCKER_CONFIG=\"\$PWD/.docker\" BACKEND_IMAGE='$BACKEND_IMAGE' FRONTEND_IMAGE='$FRONTEND_IMAGE' INIT_APP_PORT='$INIT_APP_PORT' INIT_PUBLIC_APP_URL='$INIT_PUBLIC_APP_URL' bash deploy.sh"
+          ssh vps "cd '$DEPLOY_PATH' && DOCKER_CONFIG=\"\$PWD/.docker\" BACKEND_IMAGE='$BACKEND_IMAGE' FRONTEND_IMAGE='$FRONTEND_IMAGE' ML_IMAGE='$ML_IMAGE' GIFT_ASSISTANT='$GIFT_ASSISTANT' INIT_APP_PORT='$INIT_APP_PORT' INIT_PUBLIC_APP_URL='$INIT_PUBLIC_APP_URL' bash deploy.sh"
 
       - name: Выйти из реестра
         if: always()
