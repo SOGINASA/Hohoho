@@ -18,7 +18,7 @@ BOT_TOKEN = '123456:test-bot-token'
 @pytest.fixture
 def sent(monkeypatch):
     box = []
-    monkeypatch.setattr(notifications, '_send', lambda user, text: box.append((user.id, text)))
+    monkeypatch.setattr(notifications, '_send', lambda user, text, events: box.append((user.id, text)))
     return box
 
 
@@ -82,7 +82,7 @@ def test_failed_delivery_is_retried(client, monkeypatch):
     group, people = make_group(client)
     people[0].post(f'/groups/{group["id"]}/draw')
 
-    def broken(user, text):
+    def broken(user, text, events):
         raise OSError('smtp down')
 
     monkeypatch.setattr(notifications, '_send', broken)

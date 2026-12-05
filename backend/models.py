@@ -314,6 +314,16 @@ class TelegramLinkToken(db.Model):
     expires_at = db.Column(UTCDateTime, nullable=False)
 
 
+class BotSession(db.Model):
+    """На каком шаге диалога человек в боте: что спрошено или какой чат открыт."""
+    __tablename__ = 'bot_sessions'
+    telegram_id = db.Column(db.String(32), primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    step = db.Column(db.String(30), nullable=False)
+    data = db.Column(db.JSON, nullable=False, default=dict)
+    updated_at = db.Column(UTCDateTime, nullable=False, default=utcnow)
+
+
 class Notification(db.Model):
     """Очередь уведомлений. Текст — только факт события, без имён и сообщений."""
     __tablename__ = 'notifications'

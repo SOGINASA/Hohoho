@@ -276,16 +276,10 @@ def sign_in_telegram():
     if not tg_user:
         raise ApiError(401, 'Telegram не подтвердил вход', 'telegram_invalid')
 
-    telegram_id = str(tg_user['id'])
-    user = User.query.filter_by(telegram_id=telegram_id).first()
-    if user and not user.is_active:
+    try:
+        user = telegram.find_or_create_user(tg_user)
+    except telegram.AccountDisabled:
         raise ApiError(403, 'Аккаунт отключён', 'forbidden')
-    if not user:
-        name = ' '.join(filter(None, [clean(tg_user.get('first_name'), 40),
-                                      clean(tg_user.get('last_name'), 40)]))
-        user = User(full_name=name[:NAME_LIMIT] or 'Санта', telegram_id=telegram_id,
-                    notification_channel='telegram', is_verified=True)
-        db.session.add(user)
     user.last_login = utcnow()
     db.session.commit()
     return auth_response(user)

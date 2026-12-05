@@ -14,7 +14,6 @@ from flask import current_app
 from sqlalchemy import or_, update
 
 from models import db, Group, Membership, Notification, User, utcnow
-from services import telegram
 from services.clock import floor_to, local_date, zone
 
 log = logging.getLogger(__name__)
@@ -132,8 +131,9 @@ def deliver_due():
     for user_id, ids in by_user.items():
         items = Notification.query.filter(Notification.id.in_(ids)).order_by(Notification.id).all()
         text = '\n'.join(dict.fromkeys(item.text for item in items))
+        events = [(item.kind, item.group_id) for item in items]
         try:
-            _send(db.session.get(User, user_id), text)
+            _send(db.session.get(User, user_id), text, events)
         except Exception as error:  # сеть, SMTP, Telegram — повторим позже
             log.warning('Не удалось отправить уведомление пользователю %s: %s', user_id, error)
             for item in items:
@@ -148,7 +148,7 @@ def deliver_due():
         db.session.commit()
 
 
-def _send(user, text):
+def _send(user, text, events=()):
     if user is None or not user.is_active:
         return
     link = current_app.config.get('PUBLIC_APP_URL')
@@ -156,7 +156,8 @@ def _send(user, text):
     channel = user.notification_channel
     if channel == 'telegram' and user.telegram_id:
         if current_app.config.get('TELEGRAM_BOT_TOKEN'):
-            telegram.send_message(user.telegram_id, body)
+            from bot import push  # бот стоит над сервисами, импорт здесь разрывает цикл
+            push.notification(user, text, events)
         else:
             log.info('[уведомление, бот не настроен] user=%s: %s', user.id, text)
     elif channel == 'email' and user.email:

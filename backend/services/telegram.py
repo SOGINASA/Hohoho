@@ -1,20 +1,32 @@
-"""Telegram: проверка входа из Mini App, привязка аккаунта через /start и отправка сообщений."""
+"""Telegram: API бота, вход через Telegram, привязка аккаунта и получение апдейтов."""
 import hashlib
 import hmac
 import json
 import logging
 import time
+import uuid
 import urllib.error
 import urllib.request
 from urllib.parse import parse_qsl
 
 from flask import current_app
+from sqlalchemy.exc import IntegrityError
 
 from models import db, TelegramLinkToken, User, utcnow
+from utils.validation import clean
 
 log = logging.getLogger(__name__)
 
 INIT_DATA_MAX_AGE = 24 * 3600
+NAME_LIMIT = 60
+
+
+class AccountDisabled(Exception):
+    pass
+
+
+class FileTooBig(Exception):
+    pass
 
 
 def verify_init_data(init_data, bot_token, now=None):
@@ -46,23 +58,71 @@ def token_hash(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def call(method, payload, timeout=15):
-    token = current_app.config['TELEGRAM_BOT_TOKEN']
-    request = urllib.request.Request(
-        f'https://api.telegram.org/bot{token}/{method}',
-        data=json.dumps(payload).encode(),
-        headers={'Content-Type': 'application/json'},
-    )
+def _open(method, request, timeout):
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            return json.load(response).get('result')
+        return urllib.request.urlopen(request, timeout=timeout)
     except urllib.error.HTTPError as error:
         # В тексте ошибки urllib есть URL с токеном бота — наружу и в логи его не выпускаем
         raise RuntimeError(f'Telegram {method}: HTTP {error.code}') from None
 
 
-def send_message(chat_id, text):
-    call('sendMessage', {'chat_id': chat_id, 'text': text})
+def _api(method, body, content_type, timeout):
+    token = current_app.config['TELEGRAM_BOT_TOKEN']
+    request = urllib.request.Request(
+        f'https://api.telegram.org/bot{token}/{method}', data=body,
+        headers={'Content-Type': content_type},
+    )
+    with _open(method, request, timeout) as response:
+        return json.load(response).get('result')
+
+
+def call(method, payload, timeout=15):
+    return _api(method, json.dumps(payload).encode(), 'application/json', timeout)
+
+
+def send_photo(chat_id, image, caption=''):
+    """Картинка из нашей базы: отдаём байты, публичный адрес не нужен."""
+    boundary = uuid.uuid4().hex
+    parts = [
+        f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode()
+        for name, value in (('chat_id', chat_id), ('caption', caption[:1024]))
+    ]
+    parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="photo"; filename="photo.jpg"\r\n'
+                 'Content-Type: image/jpeg\r\n\r\n'.encode() + image + f'\r\n--{boundary}--\r\n'.encode())
+    return _api('sendPhoto', b''.join(parts), f'multipart/form-data; boundary={boundary}', 30)
+
+
+def download_file(file_id, limit):
+    """Байты присланного боту файла, не больше limit."""
+    path = call('getFile', {'file_id': file_id})['file_path']
+    token = current_app.config['TELEGRAM_BOT_TOKEN']
+    with _open('download', f'https://api.telegram.org/file/bot{token}/{path}', 30) as response:
+        data = response.read(limit + 1)
+    if len(data) > limit:
+        raise FileTooBig()
+    return data
+
+
+def find_or_create_user(tg_user):
+    """
+    Аккаунт по подтверждённому Telegram (из апдейта бота или подписанной initData).
+    Нового пользователя регистрирует. Коммитит.
+    """
+    telegram_id = str(tg_user['id'])
+    user = User.query.filter_by(telegram_id=telegram_id).first()
+    if not user:
+        name = ' '.join(filter(None, [clean(tg_user.get('first_name'), 40), clean(tg_user.get('last_name'), 40)]))
+        user = User(full_name=name[:NAME_LIMIT] or 'Санта', telegram_id=telegram_id,
+                    notification_channel='telegram', is_verified=True, last_login=utcnow())
+        db.session.add(user)
+        try:
+            db.session.commit()
+        except IntegrityError:  # бот и Mini App зарегистрировали одновременно
+            db.session.rollback()
+            user = User.query.filter_by(telegram_id=telegram_id).one()
+    if not user.is_active:
+        raise AccountDisabled()
+    return user
 
 
 def link_account(token, telegram_id):
@@ -86,32 +146,24 @@ def link_account(token, telegram_id):
 
 
 def handle_update(update):
-    message = update.get('message') or {}
-    chat = message.get('chat') or {}
-    sender = message.get('from') or {}
-    words = (message.get('text') or '').split()
-    if chat.get('type') != 'private' or not words or words[0] != '/start' or 'id' not in sender:
-        return
-    if len(words) > 1:
-        linked = link_account(words[1], sender['id'])
-        reply = ('Готово, Telegram подключён. Вернись в приложение.' if linked
-                 else 'Ссылка устарела. Получи новую в профиле приложения.')
-    else:
-        reply = 'Это бот «Тайного Санты». Подключить уведомления можно в профиле приложения.'
-        app_url = current_app.config.get('PUBLIC_APP_URL')
-        if app_url:
-            reply = f'{reply}\n{app_url}'
-    send_message(chat['id'], reply)
+    import bot  # здесь, а не наверху: бот сам пользуется этим модулем
+    bot.handle_update(update)
 
 
 def poll(app, stop):
     """Long polling: публичный адрес для вебхука не нужен. Запускать только в одном процессе."""
+    import bot
     offset = 0
+    ready = False
     while not stop.is_set():
         try:
             with app.app_context():
+                if not ready:
+                    bot.setup()
+                    ready = True
                 updates = call('getUpdates', {'offset': offset, 'timeout': 25,
-                                              'allowed_updates': ['message']}, timeout=35) or []
+                                              'allowed_updates': ['message', 'callback_query']},
+                               timeout=35) or []
                 for update in updates:
                     offset = update['update_id'] + 1
                     try:

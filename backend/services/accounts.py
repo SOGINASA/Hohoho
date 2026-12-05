@@ -1,6 +1,6 @@
 """Удаление аккаунта и группы."""
 from models import (
-    db, Media, Membership, Notification, Pair, TelegramLinkToken, User, utcnow,
+    db, BotSession, Media, Membership, Notification, Pair, TelegramLinkToken, User, utcnow,
 )
 from services import images
 
@@ -46,6 +46,7 @@ def delete_account(user):
         pair.thanks_text = pair.thanks_photo_id = pair.thanks_sent_at = None
 
     TelegramLinkToken.query.filter_by(user_id=user.id).delete()
+    BotSession.query.filter_by(user_id=user.id).delete()
     Notification.query.filter_by(user_id=user.id).delete()
     db.session.flush()
     Media.query.filter_by(owner_id=user.id).delete()
