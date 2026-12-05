@@ -54,7 +54,9 @@ GEMINI.md
 .prompts/
 prompts/
 *.prompt.md
-/docs
+/docs/*
+!/docs/readme/
+/docs/readme/*.json
 ТЗ_Приложение_для_обмена_подарками_2.pdf
 Frontend-Skills-Kit
 
