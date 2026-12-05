@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useState } from 'react';
 import { NotificationItem, useMarkNotificationsRead, useNotificationsQuery } from '@/entities/notification';
 import { PushToggle } from '@/features/push-notifications';
@@ -9,6 +10,7 @@ import { SkeletonList } from '@/shared/ui/skeleton';
 
 /** Колокольчик на главной: счётчик новых и шторка со всеми событиями по группам */
 export function NotificationCenter() {
+  const t = useTranslation();
   const [open, setOpen] = useState(false);
   const feed = useNotificationsQuery();
   const markRead = useMarkNotificationsRead();
@@ -24,7 +26,9 @@ export function NotificationCenter() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={unread ? `Уведомления: ${plural(unread, ['новое', 'новых', 'новых'])}` : 'Уведомления'}
+        aria-label={
+          unread ? t('Уведомления: {0}', plural(unread, ['новое', 'новых', 'новых'])) : t('Уведомления')
+        }
         aria-haspopup="dialog"
         className="relative grid size-9 shrink-0 place-items-center rounded-full bg-fill text-text transition-colors hover:bg-fill-strong active:scale-95"
       >
@@ -41,8 +45,8 @@ export function NotificationCenter() {
       <Dialog
         open={open}
         onClose={close}
-        title="Уведомления"
-        description={unread ? plural(unread, ['новое', 'новых', 'новых']) : 'Всё прочитано'}
+        title={t('Уведомления')}
+        description={unread ? plural(unread, [t('новое'), t('новых'), t('новых')]) : t('Всё прочитано')}
       >
         <div className="flex flex-col gap-3">
           <PushToggle />
@@ -59,7 +63,7 @@ export function NotificationCenter() {
               </ul>
             ) : (
               <p className="py-6 text-center text-muted">
-                Пока тихо. Здесь появятся жеребьёвка, сообщения в чате и спасибо за подарки.
+                {t('Пока тихо. Здесь появятся жеребьёвка, сообщения в чате и спасибо за подарки.')}
               </p>
             ))}
         </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { getErrorMessage } from '@/shared/api';
 import { celebrate } from '@/shared/lib/celebrate';
 import { Button } from '@/shared/ui/button';
@@ -7,6 +8,7 @@ import { toast } from '@/shared/ui/toast';
 import { useMarkGiftReceived } from '../model/use-mark-gift-received';
 
 export function MarkReceivedButton({ groupId, received }: { groupId: string; received: boolean }) {
+  const t = useTranslation();
   const mark = useMarkGiftReceived(groupId);
   if (received) {
     return (
@@ -15,7 +17,7 @@ export function MarkReceivedButton({ groupId, received }: { groupId: string; rec
           <Illustration name="giftOpen" />
         </div>
         <p className="inline-flex items-center gap-2 font-medium text-success">
-          <Icon name="giftOpen" /> Подарок получен
+          <Icon name="giftOpen" /> {t('Подарок получен')}
         </p>
       </div>
     );
@@ -28,13 +30,13 @@ export function MarkReceivedButton({ groupId, received }: { groupId: string; rec
         mark.mutate(undefined, {
           onSuccess: () => {
             celebrate();
-            toast('Санта узнает, что подарок дошёл', 'success');
+            toast(t('Санта узнает, что подарок дошёл'), 'success');
           },
-          onError: (error) => toast(getErrorMessage(error, 'Не получилось, попробуй ещё раз'), 'danger'),
+          onError: (error) => toast(getErrorMessage(error, t('Не получилось, попробуй ещё раз')), 'danger'),
         })
       }
     >
-      <Icon name="giftOpen" size={20} /> Я получил подарок
+      <Icon name="giftOpen" size={20} /> {t('Я получил подарок')}
     </Button>
   );
 }

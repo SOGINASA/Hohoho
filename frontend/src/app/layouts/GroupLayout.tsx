@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { Outlet, useParams } from 'react-router';
 import { useMyConversationsQuery } from '@/entities/conversation';
 import { useGroupQuery } from '@/entities/group';
@@ -13,6 +14,7 @@ import { Icon } from '@/shared/ui/icon';
 
 /** Каркас группы: шапка с названием, вкладки (сверху на десктопе, снизу на телефоне) */
 export function GroupLayout() {
+  const t = useTranslation();
   const { groupId = '' } = useParams();
   const group = useGroupQuery(groupId);
   const drawn = group.data ? group.data.phase !== 'gathering' : false;
@@ -38,16 +40,16 @@ export function GroupLayout() {
   }
 
   const tabs: NavItem[] = [
-    { to: paths.group(groupId), label: 'Обзор', icon: 'hat', end: true },
-    { to: paths.recipient(groupId), label: 'Получатель', icon: 'envelope' },
-    { to: paths.wishlist(groupId), label: 'Вишлист', icon: 'list' },
-    { to: paths.chat(groupId), label: 'Чат', icon: 'chat', badge: unread },
+    { to: paths.group(groupId), label: t('Обзор'), icon: 'hat', end: true },
+    { to: paths.recipient(groupId), label: t('Получатель'), icon: 'envelope' },
+    { to: paths.wishlist(groupId), label: t('Вишлист'), icon: 'list' },
+    { to: paths.chat(groupId), label: t('Чат'), icon: 'chat', badge: unread },
   ];
 
   return (
     <>
       <AppHeader back={paths.groups} title={group.data.name} />
-      <nav aria-label="Разделы группы" className="hidden border-b border-line lg:block">
+      <nav aria-label={t('Разделы группы')} className="hidden border-b border-line lg:block">
         <ul className="mx-auto flex max-w-3xl gap-1 px-8 pt-6">
           {tabs.map((tab) => (
             <li key={tab.to}>
@@ -78,7 +80,7 @@ export function GroupLayout() {
       <PageChromeContext.Provider value={{ hasNavBar: true }}>
         <Outlet />
       </PageChromeContext.Provider>
-      <MobileNavigation items={tabs} label="Разделы группы" />
+      <MobileNavigation items={tabs} label={t('Разделы группы')} />
     </>
   );
 }

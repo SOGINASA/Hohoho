@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import type { GiftAssessment } from '@/entities/gift-assessment';
 import { getErrorMessage } from '@/shared/api';
@@ -25,6 +26,7 @@ export function GiftAssessmentForm({
   groupId: string;
   renderResult: (assessment: GiftAssessment) => ReactNode;
 }) {
+  const t = useTranslation();
   const state = useGiftInputStore();
   const [error, setError] = useState<string | null>(null);
   const assess = useAssessGift(groupId);
@@ -41,11 +43,11 @@ export function GiftAssessmentForm({
     <div className="flex flex-col gap-5">
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <SegmentedControl
-          label="Как описать подарок"
+          label={t('Как описать подарок')}
           selected={state.kind}
           segments={tabs.map((tab) => ({
             key: tab.kind,
-            label: tab.label,
+            label: t(tab.label),
             onSelect: () => {
               state.setKind(tab.kind);
               setError(null);
@@ -56,13 +58,14 @@ export function GiftAssessmentForm({
         {state.kind === 'link' && <GiftLinkInput error={error} />}
         {state.kind === 'photo' && <GiftPhotoInput error={error} />}
         <Button type="submit" loading={assess.isPending} className="self-start">
-          Проверить по вишлисту
+          {t('Проверить по вишлисту')}
         </Button>
       </form>
       {assess.isError && (
         <p role="alert" className="text-muted">
-          Помощник сейчас не отвечает ({getErrorMessage(assess.error)}). Это не мешает обмену — можно спросить
-          у получателя в чате.
+          {t('Помощник сейчас не отвечает (')}
+          {getErrorMessage(assess.error)}
+          {t('). Это не мешает обмену — можно спросить у получателя в чате.')}
         </p>
       )}
       {assess.data && renderResult(assess.data)}

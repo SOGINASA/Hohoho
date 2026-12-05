@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import type { NotificationChannel } from '@/entities/session';
 import { getErrorMessage } from '@/shared/api';
 import { cn } from '@/shared/lib/classnames';
@@ -19,10 +20,13 @@ export function NotificationSettings({
   current: NotificationChannel;
   telegramConnected: boolean;
 }) {
+  const t = useTranslation();
   const update = useNotificationSettings();
   return (
     <fieldset className="flex flex-col">
-      <legend className="mb-1.5 px-4 text-[13px] font-medium text-muted">Куда присылать напоминания</legend>
+      <legend className="mb-1.5 px-4 text-[13px] font-medium text-muted">
+        {t('Куда присылать напоминания')}
+      </legend>
       <div className="overflow-hidden rounded-[var(--radius-card)] bg-raised shadow-card">
         {options.map((option) => {
           const checked = current === option.value;
@@ -48,9 +52,9 @@ export function NotificationSettings({
                 className="peer sr-only"
               />
               <span className="flex min-w-0 flex-1 flex-col py-3">
-                <span className="text-[17px] leading-[22px]">{option.title}</span>
+                <span className="text-[17px] leading-[22px]">{t(option.title)}</span>
                 <span className="mt-0.5 text-[14px] leading-[19px] text-muted">
-                  {locked ? 'Сначала подключи Telegram ниже' : option.text}
+                  {locked ? t('Сначала подключи Telegram ниже') : t(option.text)}
                 </span>
               </span>
               {/* Галочка справа вместо кружка радиокнопки, как в Настройках */}
@@ -61,7 +65,7 @@ export function NotificationSettings({
         })}
       </div>
       <p className="mt-1.5 px-4 text-[13px] leading-[18px] text-muted">
-        Ночью, с 23:00 до 9:00, уведомления копятся и приходят одним сообщением утром.
+        {t('Ночью, с 23:00 до 9:00, уведомления копятся и приходят одним сообщением утром.')}
       </p>
     </fieldset>
   );

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useState, type FormEvent } from 'react';
 import { getErrorMessage } from '@/shared/api';
 import { Button } from '@/shared/ui/button';
@@ -6,6 +7,7 @@ import { Input } from '@/shared/ui/input';
 import { useSignUp, validateSignUp, type SignUpErrors } from '../model/use-sign-up';
 
 export function SignUpForm({ onSuccess }: { onSuccess: () => void }) {
+  const t = useTranslation();
   const [values, setValues] = useState({ fullName: '', email: '', password: '' });
   const [errors, setErrors] = useState<SignUpErrors>({});
   const signUp = useSignUp();
@@ -20,16 +22,20 @@ export function SignUpForm({ onSuccess }: { onSuccess: () => void }) {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <FormField label="Имя" hint="Так тебя увидят в группе" error={errors.fullName}>
+      <FormField label={t('Имя')} hint={t('Так тебя увидят в группе')} error={errors.fullName}>
         <Input
           autoComplete="given-name"
           value={values.fullName}
           maxLength={60}
           onChange={(event) => setValues({ ...values, fullName: event.target.value })}
-          placeholder="Айгерим"
+          placeholder={t('Айгерим')}
         />
       </FormField>
-      <FormField label="Почта" hint="Сюда придут напоминания о жеребьёвке и вручении" error={errors.email}>
+      <FormField
+        label={t('Почта')}
+        hint={t('Сюда придут напоминания о жеребьёвке и вручении')}
+        error={errors.email}
+      >
         <Input
           type="email"
           autoComplete="email"
@@ -39,7 +45,7 @@ export function SignUpForm({ onSuccess }: { onSuccess: () => void }) {
           placeholder="name@mail.kz"
         />
       </FormField>
-      <FormField label="Пароль" hint="Минимум 6 символов" error={errors.password}>
+      <FormField label={t('Пароль')} hint={t('Минимум 6 символов')} error={errors.password}>
         <Input
           type="password"
           autoComplete="new-password"
@@ -53,7 +59,7 @@ export function SignUpForm({ onSuccess }: { onSuccess: () => void }) {
         </p>
       )}
       <Button type="submit" loading={signUp.isPending} block>
-        Создать аккаунт
+        {t('Создать аккаунт')}
       </Button>
     </form>
   );

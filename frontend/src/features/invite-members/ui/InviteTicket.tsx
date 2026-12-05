@@ -1,12 +1,14 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { formatInviteCode } from '@/entities/group';
 
 /** Код как отрывной билет с перфорацией */
 export function InviteTicket({ code }: { code: string }) {
+  const t = useTranslation();
   return (
     <div className="drop-shadow-[0_6px_8px_rgb(42_35_32/0.16)]">
       <div className="perforated flex items-center justify-between gap-4 rounded-[var(--radius-card)] bg-raised px-8 py-5">
         <div>
-          <p className="caps text-muted">код приглашения</p>
+          <p className="caps text-muted">{t('код приглашения')}</p>
           <p className="mt-1 font-display text-4xl font-semibold tracking-[0.12em] text-heading tabular">
             {formatInviteCode(code)}
           </p>

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { GiftStatusBadge } from '@/entities/gift';
 import { ThanksNote, type RevealPair } from '@/entities/reveal';
 import { cn } from '@/shared/lib/classnames';
@@ -15,12 +16,15 @@ interface Props {
  * Пока сложена, вместо имени точки; нажатие раскрывает её раньше очереди.
  */
 export function RevealNote({ pair, index, open, onOpen }: Props) {
+  const t = useTranslation();
   const tilt = index % 2 === 0 ? -0.8 : 0.9;
   return (
     <li className="[perspective:700px]" style={{ transform: `rotate(${tilt}deg)` }}>
       <article
         aria-label={
-          open ? `${pair.giver.name} — Санта для ${pair.recipient.name}` : `Бумажка ${index + 1}, сложена`
+          open
+            ? t('{0} — Санта для {1}', pair.giver.name, pair.recipient.name)
+            : t('Бумажка {0}, сложена', index + 1)
         }
         className="rounded-[var(--radius-paper)] bg-raised shadow-card"
       >
@@ -33,7 +37,7 @@ export function RevealNote({ pair, index, open, onOpen }: Props) {
           />
           <p className="min-w-0 flex-1 text-[15px] leading-5">
             <b className="font-semibold">{pair.giver.name}</b>
-            <span className="text-muted"> — Санта для</span>
+            <span className="text-muted"> {t('— Санта для')}</span>
           </p>
         </header>
         {open ? (
@@ -62,7 +66,7 @@ export function RevealNote({ pair, index, open, onOpen }: Props) {
             <span aria-hidden className="font-hand text-[36px] leading-10 tracking-[0.3em] text-muted/50">
               · · ·
             </span>
-            <span className="text-[15px] font-medium text-accent">Развернуть</span>
+            <span className="text-[15px] font-medium text-accent">{t('Развернуть')}</span>
           </button>
         )}
       </article>

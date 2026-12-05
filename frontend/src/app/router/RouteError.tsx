@@ -1,9 +1,11 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
 import { paths } from '@/shared/routes';
 import { buttonClass } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 
 export function RouteError() {
+  const t = useTranslation();
   const error = useRouteError();
   const notFound = isRouteErrorResponse(error) && error.status === 404;
   if (!notFound) console.error(error);
@@ -11,16 +13,16 @@ export function RouteError() {
     <main className="mx-auto max-w-2xl p-6">
       <EmptyState
         illustration={notFound ? 'notFound' : 'offline'}
-        title={notFound ? 'Тут ничего нет' : 'Экран сломался'}
+        title={notFound ? t('Тут ничего нет') : t('Экран сломался')}
         action={
           <Link to={paths.groups} className={buttonClass('secondary')}>
-            К группам
+            {t('К группам')}
           </Link>
         }
       >
         {notFound
-          ? 'Даже снеговик куда-то ушёл.'
-          : 'Обнови страницу. Если не поможет — вернись к группам и попробуй снова.'}
+          ? t('Даже снеговик куда-то ушёл.')
+          : t('Обнови страницу. Если не поможет — вернись к группам и попробуй снова.')}
       </EmptyState>
     </main>
   );

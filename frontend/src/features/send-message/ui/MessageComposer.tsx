@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useRef, type FormEvent, type KeyboardEvent } from 'react';
 import { useViewerId } from '@/shared/auth';
 import { Icon } from '@/shared/ui/icon';
@@ -15,6 +16,7 @@ export function MessageComposer({
   conversationId: string;
   placeholder: string;
 }) {
+  const t = useTranslation();
   const viewerId = useViewerId();
   const key = draftKey(viewerId, groupId, conversationId);
   const text = useMessageDraftStore((state) => state.drafts[key] ?? '');
@@ -43,7 +45,7 @@ export function MessageComposer({
   return (
     <form onSubmit={submit} className="flex items-end gap-2 px-3 pt-2 pb-2">
       <label htmlFor={`composer-${conversationId}`} className="sr-only">
-        Сообщение
+        {t('Сообщение')}
       </label>
       <textarea
         id={`composer-${conversationId}`}
@@ -61,7 +63,7 @@ export function MessageComposer({
         disabled={!text.trim()}
         className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-on-accent transition-[transform,opacity] duration-100 active:scale-95 disabled:opacity-40"
       >
-        <Icon name="send" size={22} label="Отправить" />
+        <Icon name="send" size={22} label={t('Отправить')} />
       </button>
     </form>
   );

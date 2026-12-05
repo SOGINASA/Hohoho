@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useState } from 'react';
 import { celebrate } from '@/shared/lib/celebrate';
 import { getErrorMessage } from '@/shared/api';
@@ -8,6 +9,7 @@ import { useMarkGiftPurchased } from '../model/use-mark-gift-purchased';
 
 /** На коробке завязывается бант (0,6 с) — один раз, при реальном изменении */
 export function MarkPurchasedButton({ groupId, purchased }: { groupId: string; purchased: boolean }) {
+  const t = useTranslation();
   const mark = useMarkGiftPurchased(groupId);
   const [justTied, setJustTied] = useState(false);
 
@@ -17,7 +19,7 @@ export function MarkPurchasedButton({ groupId, purchased }: { groupId: string; p
         <span className={justTied ? 'motion-safe:animate-[rise_600ms_var(--ease-unfold)]' : undefined}>
           <Icon name="gift" />
         </span>
-        Подарок куплен
+        {t('Подарок куплен')}
       </p>
     );
   }
@@ -30,13 +32,13 @@ export function MarkPurchasedButton({ groupId, purchased }: { groupId: string; p
           onSuccess: () => {
             setJustTied(true);
             celebrate();
-            toast('Отмечено. Получатель увидит, что Санта уже купил подарок', 'success');
+            toast(t('Отмечено. Получатель увидит, что Санта уже купил подарок'), 'success');
           },
-          onError: (error) => toast(getErrorMessage(error, 'Не получилось, попробуй ещё раз'), 'danger'),
+          onError: (error) => toast(getErrorMessage(error, t('Не получилось, попробуй ещё раз')), 'danger'),
         })
       }
     >
-      <Icon name="gift" size={20} /> Отметить купленным
+      <Icon name="gift" size={20} /> {t('Отметить купленным')}
     </Button>
   );
 }

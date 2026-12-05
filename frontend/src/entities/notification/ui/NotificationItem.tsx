@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { Link } from 'react-router';
 import { cn } from '@/shared/lib/classnames';
 import { paths } from '@/shared/routes';
@@ -24,6 +25,7 @@ function target(item: AppNotification): string | null {
 }
 
 export function NotificationItem({ item, onOpen }: { item: AppNotification; onOpen?: () => void }) {
+  const t = useTranslation();
   const to = target(item);
   const body = (
     <>
@@ -38,14 +40,16 @@ export function NotificationItem({ item, onOpen }: { item: AppNotification; onOp
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className={cn('text-[15px] leading-5', item.unread ? 'font-medium text-heading' : 'text-text')}>
-          {item.text}
+          {t(item.text)}
         </span>
         <span className="text-[13px] text-muted">
           {item.groupName ? `${item.groupName} · ` : ''}
           {relativeTime(item.createdAt)}
         </span>
       </span>
-      {item.unread && <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-accent" aria-label="новое" />}
+      {item.unread && (
+        <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-accent" aria-label={t('новое')} />
+      )}
     </>
   );
   const className = 'flex items-start gap-3 rounded-2xl px-3 py-3 text-left';

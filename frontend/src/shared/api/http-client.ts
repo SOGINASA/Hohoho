@@ -1,3 +1,4 @@
+import { t as translate } from '@/shared/lib/i18n';
 import { tokenMemory } from '../auth';
 import { env } from '../config';
 import { ApiError, apiErrorFromResponse } from './api-error';
@@ -56,7 +57,7 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
-    throw new ApiError(0, 'network', 'Нет связи с сервером');
+    throw new ApiError(0, 'network', translate('Нет связи с сервером'));
   }
 }
 

@@ -1,9 +1,11 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/shared/lib/classnames';
 import { Icon } from '@/shared/ui/icon';
 
 /** Код приглашения одной кнопкой: нажал — код в буфере, на 1,5 с галочка */
 export function CopyInviteCodeButton({ code, className }: { code: string; className?: string }) {
+  const t = useTranslation();
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -23,7 +25,7 @@ export function CopyInviteCodeButton({ code, className }: { code: string; classN
     <button
       type="button"
       onClick={() => void copy()}
-      aria-label={copied ? 'Код скопирован' : `Скопировать код приглашения ${code}`}
+      aria-label={copied ? t('Код скопирован') : t('Скопировать код приглашения {0}', code)}
       aria-live="polite"
       className={cn(
         'inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition-colors active:scale-95',
@@ -32,7 +34,7 @@ export function CopyInviteCodeButton({ code, className }: { code: string; classN
       )}
     >
       <Icon name={copied ? 'check' : 'copy'} size={15} />
-      <span className="font-mono tracking-[0.12em]">{copied ? 'Скопировано' : code}</span>
+      <span className="font-mono tracking-[0.12em]">{copied ? t('Скопировано') : code}</span>
     </button>
   );
 }

@@ -1,8 +1,10 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { GroupCard, type Group } from '@/entities/group';
 import { CopyInviteCodeButton } from '@/features/invite-members';
 import { paths } from '@/shared/routes';
 
 export function GroupsList({ groups }: { groups: Group[] }) {
+  const t = useTranslation();
   const active = groups.filter((group) => group.phase !== 'archived');
   const archived = groups.filter((group) => group.phase === 'archived');
   return (
@@ -22,7 +24,7 @@ export function GroupsList({ groups }: { groups: Group[] }) {
       </ul>
       {archived.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="text-lg text-muted">Прошлые обмены</h2>
+          <h2 className="text-lg text-muted">{t('Прошлые обмены')}</h2>
           <ul className="flex flex-col gap-3">
             {archived.map((group) => (
               <li key={group.id}>

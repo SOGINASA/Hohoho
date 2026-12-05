@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { celebrate } from '@/shared/lib/celebrate';
 import { getErrorMessage } from '@/shared/api';
@@ -13,6 +14,7 @@ const MAX = 1000;
 
 /** «Сказать спасибо»: пара слов Санте и, по желанию, фото подарка. Санта увидит, но имени дарителя ты не узнаешь. */
 export function SendThanksDialog({ groupId }: { groupId: string }) {
+  const t = useTranslation();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [photo, setPhoto] = useState<File | null>(null);
@@ -43,9 +45,9 @@ export function SendThanksDialog({ groupId }: { groupId: string }) {
           celebrate();
           setText('');
           setPhoto(null);
-          toast('Санта получит твоё спасибо', 'success');
+          toast(t('Санта получит твоё спасибо'), 'success');
         },
-        onError: (failure) => setError(getErrorMessage(failure, 'Не отправилось, попробуй ещё раз')),
+        onError: (failure) => setError(getErrorMessage(failure, t('Не отправилось, попробуй ещё раз'))),
       },
     );
   };
@@ -53,26 +55,26 @@ export function SendThanksDialog({ groupId }: { groupId: string }) {
   return (
     <>
       <Button variant="secondary" onClick={() => setOpen(true)} className="self-start">
-        <Icon name="envelope" size={20} /> Сказать спасибо
+        <Icon name="envelope" size={20} /> {t('Сказать спасибо')}
       </Button>
       <Dialog
         open={open}
         onClose={close}
-        title="Спасибо Санте"
-        description="Санта увидит твои слова и фото. Кто он, ты узнаешь, только если пары раскроют."
+        title={t('Спасибо Санте')}
+        description={t('Санта увидит твои слова и фото. Кто он, ты узнаешь, только если пары раскроют.')}
         footer={
           <>
             <Button variant="secondary" disabled={send.isPending} onClick={close}>
-              Потом
+              {t('Потом')}
             </Button>
             <Button loading={send.isPending} onClick={submit}>
-              Отправить
+              {t('Отправить')}
             </Button>
           </>
         }
       >
         <div className="flex flex-col gap-4">
-          <FormField label="Что хочешь сказать" error={error}>
+          <FormField label={t('Что хочешь сказать')} error={error}>
             <Textarea
               value={text}
               maxLength={MAX}
@@ -82,7 +84,7 @@ export function SendThanksDialog({ groupId }: { groupId: string }) {
                 setText(event.target.value);
                 if (error) setError(null);
               }}
-              placeholder="Это ровно то, что я хотел! Спасибо!"
+              placeholder={t('Это ровно то, что я хотел! Спасибо!')}
             />
           </FormField>
           <input
@@ -95,7 +97,7 @@ export function SendThanksDialog({ groupId }: { groupId: string }) {
             onChange={(event) => {
               const file = event.target.files?.[0] ?? null;
               if (file && !file.type.startsWith('image/')) {
-                toast('Нужна картинка', 'danger');
+                toast(t('Нужна картинка'), 'danger');
                 return;
               }
               setPhoto(file);
@@ -104,11 +106,15 @@ export function SendThanksDialog({ groupId }: { groupId: string }) {
           />
           {previewUrl ? (
             <div className="relative self-start">
-              <img src={previewUrl} alt="Выбранное фото" className="max-h-48 rounded-[12px] object-cover" />
+              <img
+                src={previewUrl}
+                alt={t('Выбранное фото')}
+                className="max-h-48 rounded-[12px] object-cover"
+              />
               <button
                 type="button"
                 onClick={() => setPhoto(null)}
-                aria-label="Убрать фото"
+                aria-label={t('Убрать фото')}
                 className="absolute -top-2 -right-2 grid size-11 place-items-center"
               >
                 <span className="grid size-7 place-items-center rounded-full bg-text text-surface shadow-card">
@@ -123,7 +129,7 @@ export function SendThanksDialog({ groupId }: { groupId: string }) {
               className="self-start"
               onClick={() => fileInput.current?.click()}
             >
-              <Icon name="plus" size={18} /> Добавить фото подарка
+              <Icon name="plus" size={18} /> {t('Добавить фото подарка')}
             </Button>
           )}
         </div>

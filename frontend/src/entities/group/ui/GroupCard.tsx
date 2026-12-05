@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { daysUntil } from '@/shared/lib/date';
@@ -12,6 +13,7 @@ import { GroupPhaseBadge } from './GroupPhaseBadge';
  * Ссылка растянута на всю карточку через ::after, поэтому кнопка в action не вложена в ссылку.
  */
 export function GroupCard({ group, to, action }: { group: Group; to: string; action?: ReactNode }) {
+  const t = useTranslation();
   const days = daysUntil(group.exchangeAt, group.timezone);
   const archived = group.phase === 'archived';
   return (
@@ -27,7 +29,7 @@ export function GroupCard({ group, to, action }: { group: Group; to: string; act
         <div className="flex min-w-0 flex-1 flex-col gap-2 py-4 pr-3 pl-6">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <GroupPhaseBadge phase={group.phase} />
-            {group.isOrganizer && <span className="caps text-muted">организатор</span>}
+            {group.isOrganizer && <span className="caps text-muted">{t('организатор')}</span>}
           </div>
           <h3 className="truncate text-[22px] leading-7" title={group.name}>
             <Link to={to} className="outline-none after:absolute after:inset-0 after:content-['']">
@@ -36,7 +38,7 @@ export function GroupCard({ group, to, action }: { group: Group; to: string; act
           </h3>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
             <GroupBudget budget={group.budget} />
-            <span>{plural(group.memberCount, ['участник', 'участника', 'участников'])}</span>
+            <span>{plural(group.memberCount, [t('участник'), t('участника'), t('участников')])}</span>
           </p>
           {action && <div className="relative z-10 -mb-1 flex">{action}</div>}
         </div>
@@ -47,13 +49,15 @@ export function GroupCard({ group, to, action }: { group: Group; to: string; act
                 {days}
               </span>
               <span className="mt-1 text-xs leading-tight text-muted">
-                {plural(days, ['день', 'дня', 'дней'], false)} до вручения
+                {plural(days, [t('день'), t('дня'), t('дней')], false)} {t('до вручения')}
               </span>
             </>
           ) : days === 0 ? (
-            <span className="font-display text-lg leading-tight font-semibold text-accent">Сегодня!</span>
+            <span className="font-display text-lg leading-tight font-semibold text-accent">
+              {t('Сегодня!')}
+            </span>
           ) : (
-            <span className="text-xs text-muted">Вручили</span>
+            <span className="text-xs text-muted">{t('Вручили')}</span>
           )}
         </div>
       </div>

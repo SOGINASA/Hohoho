@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useState } from 'react';
 import { cn } from '@/shared/lib/classnames';
 import { Icon } from '@/shared/ui/icon';
@@ -9,6 +10,7 @@ import type { Recipient } from '../model/assignment.types';
  * на случай, когда получатель сидит рядом (раздел 7, п. 24).
  */
 export function RecipientCard({ recipient, unfold }: { recipient: Recipient; unfold?: boolean }) {
+  const t = useTranslation();
   const [hidden, setHidden] = useState(false);
   const [peek, setPeek] = useState(false);
   const blurred = hidden && !peek;
@@ -31,9 +33,9 @@ export function RecipientCard({ recipient, unfold }: { recipient: Recipient; unf
         className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm text-muted hover:bg-raised"
       >
         <Icon name={hidden ? 'eye' : 'eyeOff'} size={18} />
-        {hidden ? 'Показать имя' : 'Спрятать имя'}
+        {hidden ? t('Показать имя') : t('Спрятать имя')}
       </button>
-      {blurred && <p className="text-sm text-muted">Зажми бумажку, чтобы подсмотреть</p>}
+      {blurred && <p className="text-sm text-muted">{t('Зажми бумажку, чтобы подсмотреть')}</p>}
     </div>
   );
 }

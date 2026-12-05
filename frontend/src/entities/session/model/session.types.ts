@@ -1,3 +1,4 @@
+import { t as translate } from '@/shared/lib/i18n';
 export type NotificationChannel = 'email' | 'telegram' | 'none';
 
 /** Пользователь из /auth/me (backend/models.py User.to_dict + поля, которые нужно добавить: см. docs/api-contract.md) */
@@ -36,7 +37,7 @@ export interface AuthResponseDto {
 export const mapUser = (dto: UserDto): SessionUser => ({
   id: String(dto.id),
   email: dto.email,
-  displayName: dto.full_name || dto.nickname || dto.email?.split('@')[0] || 'Без имени',
+  displayName: dto.full_name || dto.nickname || dto.email?.split('@')[0] || translate('Без имени'),
   avatarOrnament: dto.avatar_ornament ?? null,
   avatarUrl: dto.avatar_url ?? null,
   notificationChannel: dto.notification_channel ?? 'email',

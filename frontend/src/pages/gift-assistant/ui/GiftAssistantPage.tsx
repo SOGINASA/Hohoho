@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { Navigate, useParams } from 'react-router';
 import { GiftAssessmentResult } from '@/entities/gift-assessment';
 import { useGroupQuery } from '@/entities/group';
@@ -9,20 +10,23 @@ import { PageContainer, PageHeader } from '@/shared/ui/page';
 
 /** [ML] Бонус: проверить идею подарка по вишлисту получателя. Без значков-искорок — это записка, а не магия. */
 export function GiftAssistantPage() {
+  const t = useTranslation();
   const { groupId = '' } = useParams();
   const { data: group } = useGroupQuery(groupId);
-  useDocumentTitle(['Идея подарка', group?.name]);
+  useDocumentTitle([t('Идея подарка'), group?.name]);
   if (!featureFlags.giftAssistant) return <Navigate to={paths.recipient(groupId)} replace />;
   if (!group) return null;
 
   return (
     <PageContainer>
       <PageHeader
-        title="Проверить идею подарка"
-        description="Опиши подарок или вставь ссылку. Сравним с вишлистом и списком «что не дарить». Имя получателя никуда не уходит."
+        title={t('Проверить идею подарка')}
+        description={t(
+          'Опиши подарок или вставь ссылку. Сравним с вишлистом и списком «что не дарить». Имя получателя никуда не уходит.',
+        )}
       />
       {group.phase === 'gathering' ? (
-        <p className="text-muted">Сначала дождись жеребьёвки.</p>
+        <p className="text-muted">{t('Сначала дождись жеребьёвки.')}</p>
       ) : (
         <GiftAssessmentForm
           groupId={groupId}

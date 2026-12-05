@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useSessionQuery } from '@/entities/session';
 import { NotificationSettings } from '@/features/configure-notifications';
 import { TelegramConnect } from '@/features/connect-telegram';
@@ -8,36 +9,39 @@ import { useDocumentTitle } from '@/shared/lib/document-title';
 import { usePreferences } from '@/shared/lib/preferences';
 import { Avatar } from '@/shared/ui/avatar';
 import { List, ListItem } from '@/shared/ui/list';
+import { LanguageSwitcher } from '@/shared/ui/language-switcher';
 import { PageContainer, PageHeader } from '@/shared/ui/page';
 import { Switch } from '@/shared/ui/switch';
 
 function SnowToggle() {
+  const t = useTranslation();
   const snow = usePreferences((state) => state.snow);
   const setSnow = usePreferences((state) => state.setSnow);
   return (
     <List
-      header="На этом устройстве"
-      footer="Включил — идёт снег, выключил — не идёт. Только у тебя."
+      header={t('На этом устройстве')}
+      footer={t('Включил — идёт снег, выключил — не идёт. Только у тебя.')}
     >
       <ListItem
         icon="snowflake"
         tint="night"
-        title="Снег"
-        trailing={<Switch checked={snow} onChange={setSnow} label="Снег" />}
+        title={t('Снег')}
+        trailing={<Switch checked={snow} onChange={setSnow} label={t('Снег')} />}
       />
     </List>
   );
 }
 
 export function ProfilePage() {
+  const t = useTranslation();
   const { data } = useSessionQuery();
-  useDocumentTitle(['Профиль']);
+  useDocumentTitle([t('Профиль')]);
   if (!data) return null;
   const user = data.user;
 
   return (
     <PageContainer>
-      <PageHeader title="Профиль" />
+      <PageHeader title={t('Профиль')} />
       <div className="flex flex-col gap-7">
         {/* Карточка как «Apple ID» в Настройках */}
         <div className="flex items-center gap-4 rounded-[var(--radius-card)] bg-raised p-4 shadow-card">
@@ -54,7 +58,15 @@ export function ProfilePage() {
         <NotificationSettings current={user.notificationChannel} telegramConnected={user.telegramConnected} />
         <TelegramConnect connected={user.telegramConnected} />
         <SnowToggle />
-        <List header="Аккаунт" footer="Храним только имя, почту и аватар. Телефон и адрес не спрашиваем.">
+        <List header={t('Язык интерфейса')} footer={t('Выбор сохранится на этом устройстве.')}>
+          <li className="px-4 py-3">
+            <LanguageSwitcher />
+          </li>
+        </List>
+        <List
+          header={t('Аккаунт')}
+          footer={t('Храним только имя, почту и аватар. Телефон и адрес не спрашиваем.')}
+        >
           <SignOutButton asRow />
           <DeleteAccountDialog asRow />
         </List>

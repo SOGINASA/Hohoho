@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import type { Group } from '@/entities/group';
 import { getErrorMessage } from '@/shared/api';
@@ -29,6 +30,7 @@ interface Props {
 }
 
 export function EditGroupForm({ group, renderBudget, renderDates }: Props) {
+  const t = useTranslation();
   const drawn = group.phase !== 'gathering';
   const [name, setName] = useState(group.name);
   const [budget, setBudget] = useState((group.budget.amountMinor / 100).toLocaleString('ru-RU'));
@@ -58,19 +60,20 @@ export function EditGroupForm({ group, renderBudget, renderDates }: Props) {
         exchangeAt: fromDateInput(exchangeDate),
         ...(!drawn && { budgetMinor: amount * 100, currency, drawAt: fromDateInput(drawDate) }),
       },
-      { onSuccess: () => toast('Сохранено', 'success') },
+      { onSuccess: () => toast(t('Сохранено'), 'success') },
     );
   };
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-6">
-      <FormField label="Название" error={errors.name}>
+      <FormField label={t('Название')} error={errors.name}>
         <Input value={name} maxLength={60} onChange={(event) => setName(event.target.value)} />
       </FormField>
       {drawn ? (
         <p className="rounded-[var(--radius-control)] bg-raised p-3 text-sm text-muted">
-          Жеребьёвка уже прошла: бюджет и её дату поменять нельзя, иначе получится нечестно. Дату вручения —
-          можно.
+          {t(
+            'Жеребьёвка уже прошла: бюджет и её дату поменять нельзя, иначе получится нечестно. Дату вручения — можно.',
+          )}
         </p>
       ) : (
         renderBudget({
@@ -100,7 +103,7 @@ export function EditGroupForm({ group, renderBudget, renderDates }: Props) {
         </p>
       )}
       <Button type="submit" loading={edit.isPending} className="sm:self-start">
-        Сохранить
+        {t('Сохранить')}
       </Button>
     </form>
   );

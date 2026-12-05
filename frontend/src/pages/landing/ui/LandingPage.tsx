@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useSessionQuery } from '@/entities/session';
@@ -10,6 +11,7 @@ import { Garland } from '@/shared/ui/garland';
 import { Icon, type IconName } from '@/shared/ui/icon';
 import { Illustration, mittenSpec } from '@/shared/ui/illustration';
 import { Logo, LogoMark } from '@/shared/ui/logo';
+import { LanguageSwitcher } from '@/shared/ui/language-switcher';
 import { useReveal } from '../lib/use-reveal';
 import { PhoneMock } from './PhoneMock';
 
@@ -48,6 +50,7 @@ function SectionTitle({ eyebrow, title, text }: { eyebrow: string; title: ReactN
 /* ───────────── шапка ───────────── */
 
 function TopBar({ signedIn }: { signedIn: boolean }) {
+  const t = useTranslation();
   const scrolled = useScrolled(8);
   return (
     <header
@@ -56,36 +59,45 @@ function TopBar({ signedIn }: { signedIn: boolean }) {
         scrolled ? 'glass [box-shadow:inset_0_-0.5px_0_var(--separator)]' : 'bg-transparent',
       )}
     >
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 sm:px-6">
-        <Link to="/" aria-label="Hohoho — на главную">
-          <Logo size={30} />
+      <div className="mx-auto flex min-h-14 max-w-6xl items-center gap-2 px-3 py-1 sm:gap-6 sm:px-6">
+        <Link to="/" aria-label={t('Hohoho — на главную')}>
+          <span className="sm:hidden">
+            <Logo size={30} markOnly />
+          </span>
+          <span className="hidden sm:inline-flex">
+            <Logo size={30} />
+          </span>
         </Link>
-        <nav aria-label="Разделы страницы" className="hidden flex-1 gap-6 text-[15px] text-muted md:flex">
+        <nav
+          aria-label={t('Разделы страницы')}
+          className="hidden flex-1 gap-5 text-[15px] text-muted lg:flex"
+        >
           <a href="#how" className="hover:text-text">
-            Как это работает
+            {t('Как это работает')}
           </a>
           <a href="#privacy" className="hover:text-text">
-            Анонимность
+            {t('Анонимность')}
           </a>
           <a href="#features" className="hover:text-text">
-            Возможности
+            {t('Возможности')}
           </a>
           <a href="#faq" className="hover:text-text">
-            Вопросы
+            {t('Вопросы')}
           </a>
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <LanguageSwitcher compact />
           {signedIn ? (
             <ButtonLink to={paths.groups} size="sm">
-              Мои группы
+              {t('Мои группы')}
             </ButtonLink>
           ) : (
             <>
               <ButtonLink to={paths.signIn} size="sm" variant="ghost">
-                Войти
+                {t('Войти')}
               </ButtonLink>
               <ButtonLink to={paths.signUp} size="sm">
-                Начать
+                {t('Начать')}
               </ButtonLink>
             </>
           )}
@@ -98,29 +110,33 @@ function TopBar({ signedIn }: { signedIn: boolean }) {
 /* ───────────── первый экран ───────────── */
 
 function Hero({ signedIn }: { signedIn: boolean }) {
+  const t = useTranslation();
   return (
     <section className="relative overflow-hidden pt-[calc(56px+env(safe-area-inset-top))]">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-10 pb-16 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-8 lg:pt-20 lg:pb-24">
         <div className="text-center lg:text-left">
           <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-raised px-3 py-1.5 text-[13px] font-medium text-muted shadow-card">
-            <span className="size-2 rounded-full bg-success" /> Тайный Санта для своих
+            <span className="size-2 rounded-full bg-success" /> {t('Тайный Санта для своих')}
           </p>
           <h1 className="text-[44px] leading-[48px] tracking-[-0.02em] sm:text-[56px] sm:leading-[60px] lg:text-[68px] lg:leading-[72px]">
-            Тайный Санта без бумажек и спойлеров
+            {t('Тайный Санта без бумажек и спойлеров')}
           </h1>
           <p className="mx-auto mt-5 max-w-[34rem] text-[18px] leading-[28px] text-muted lg:mx-0">
-            Создай группу и позови своих. В назначенный день каждый вытянет бумажку и узнает, кому дарит. И
-            больше никто — даже организатор.
+            {t(
+              'Создай группу и позови своих. В назначенный день каждый вытянет бумажку и узнает, кому дарит. И больше никто — даже организатор.',
+            )}
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
             <ButtonLink to={signedIn ? paths.newGroup : paths.signUp} className="sm:min-w-52">
-              Создать группу
+              {t('Создать группу')}
             </ButtonLink>
             <ButtonLink to={paths.join()} variant="secondary" className="sm:min-w-44">
-              У меня есть код
+              {t('У меня есть код')}
             </ButtonLink>
           </div>
-          <p className="mt-4 text-[13px] text-muted">Бесплатно · работает в браузере · без номера телефона</p>
+          <p className="mt-4 text-[13px] text-muted">
+            {t('Бесплатно · работает в браузере · без номера телефона')}
+          </p>
         </div>
         <div className="relative">
           <div className="absolute inset-x-0 top-10 bottom-10 -z-10 overflow-hidden rounded-[40px] opacity-90 lg:-right-24 lg:left-10">
@@ -163,23 +179,26 @@ const steps: { title: string; text: string; visual: ReactNode }[] = [
 ];
 
 function HowItWorks() {
+  const t = useTranslation();
   return (
     <section id="how" className="scroll-mt-20 py-20 lg:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <SectionTitle eyebrow="Как это работает" title="Четыре шага до вручения" />
+        <SectionTitle eyebrow={t('Как это работает')} title={t('Четыре шага до вручения')} />
       </div>
       {/* На телефоне — карусель с привязкой, как в App Store; на десктопе — четыре колонки */}
       <ol className="mx-auto flex max-w-6xl snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-4 [scrollbar-width:none] sm:px-6 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible">
         {steps.map((step, index) => (
           <Reveal
             as="li"
-            key={step.title}
+            key={t(step.title)}
             className="flex w-[78%] shrink-0 snap-start flex-col rounded-[28px] bg-raised p-6 shadow-card sm:w-[46%] lg:w-auto"
           >
             <div className="mb-6 grid h-36 place-items-center">{step.visual}</div>
-            <p className="text-[13px] font-semibold text-accent tabular">Шаг {index + 1}</p>
-            <h3 className="mt-1 text-[22px] leading-7">{step.title}</h3>
-            <p className="mt-2 text-[15px] leading-[22px] text-muted">{step.text}</p>
+            <p className="text-[13px] font-semibold text-accent tabular">
+              {t('Шаг')} {index + 1}
+            </p>
+            <h3 className="mt-1 text-[22px] leading-7">{t(step.title)}</h3>
+            <p className="mt-2 text-[15px] leading-[22px] text-muted">{t(step.text)}</p>
           </Reveal>
         ))}
       </ol>
@@ -206,56 +225,60 @@ const rows: { label: string; cells: Cell[] }[] = [
 ];
 
 function CellMark({ value }: { value: Cell }) {
+  const t = useTranslation();
   if (value === true)
     return (
       <span className="mx-auto grid size-7 place-items-center rounded-full bg-[color-mix(in_srgb,var(--success)_14%,transparent)] text-success">
-        <Icon name="check" size={16} label="видит" />
+        <Icon name="check" size={16} label={t('видит')} />
       </span>
     );
   if (value === false)
     return (
       <span className="mx-auto block h-0.5 w-3 rounded-full bg-muted/40">
-        <span className="sr-only">не видит</span>
+        <span className="sr-only">{t('не видит')}</span>
       </span>
     );
-  return <span className="text-[13px] leading-4 font-medium text-text">{value}</span>;
+  return <span className="text-[13px] leading-4 font-medium text-text">{t(value)}</span>;
 }
 
 function WhoSeesWhat() {
+  const t = useTranslation();
   return (
     <section id="privacy" className="scroll-mt-20 bg-raised py-20 lg:py-28">
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <SectionTitle
-          eyebrow="Анонимность"
-          title="Кто что видит"
-          text="Пары знает только сервер. Организатор запускает жеребьёвку, но видит ровно то же, что и все: своего получателя."
+          eyebrow={t('Анонимность')}
+          title={t('Кто что видит')}
+          text={t(
+            'Пары знает только сервер. Организатор запускает жеребьёвку, но видит ровно то же, что и все: своего получателя.',
+          )}
         />
         <Reveal className="overflow-hidden rounded-[28px] bg-surface shadow-card">
           <table className="w-full table-fixed border-collapse text-center">
-            <caption className="sr-only">Кто какие данные видит в группе</caption>
+            <caption className="sr-only">{t('Кто какие данные видит в группе')}</caption>
             <thead>
               <tr className="text-[12px] font-semibold text-muted sm:text-[13px]">
                 <th scope="col" className="w-[32%] px-4 py-4 text-left font-semibold sm:w-[30%]">
-                  <span className="sr-only">Что</span>
+                  <span className="sr-only">{t('Что')}</span>
                 </th>
                 {columns.map((column) => (
-                  <th key={column.full} scope="col" className="px-1 py-4 font-semibold">
+                  <th key={t(column.full)} scope="col" className="px-1 py-4 font-semibold">
                     <span className="sm:hidden" aria-hidden>
-                      {column.short}
+                      {t(column.short)}
                     </span>
-                    <span className="max-sm:sr-only">{column.full}</span>
+                    <span className="max-sm:sr-only">{t(column.full)}</span>
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.label} className="border-t-[0.5px] border-separator">
+                <tr key={t(row.label)} className="border-t-[0.5px] border-separator">
                   <th
                     scope="row"
                     className="px-4 py-4 text-left text-[14px] leading-5 font-medium sm:text-[16px]"
                   >
-                    {row.label}
+                    {t(row.label)}
                   </th>
                   {row.cells.map((cell, index) => (
                     <td key={index} className="px-1 py-4 align-middle">
@@ -269,9 +292,9 @@ function WhoSeesWhat() {
         </Reveal>
         <ul className="mx-auto mt-8 grid max-w-4xl gap-3 text-[15px] leading-[22px] text-muted sm:grid-cols-3">
           {[
-            ['eyeOff', 'В заголовке вкладки и в уведомлениях нет имени получателя'],
-            ['clock', 'Время сообщений Санты округлено до 5 минут — по нему не вычислить'],
-            ['mitten', 'Санта в чате — варежка без имени, без «был в сети»'],
+            ['eyeOff', t('В заголовке вкладки и в уведомлениях нет имени получателя')],
+            ['clock', t('Время сообщений Санты округлено до 5 минут — по нему не вычислить')],
+            ['mitten', t('Санта в чате — варежка без имени, без «был в сети»')],
           ].map(([icon, text]) => (
             <li key={text} className="flex gap-3 rounded-[20px] bg-surface p-4">
               <Icon name={icon as IconName} size={22} className="shrink-0 text-accent" />
@@ -324,31 +347,36 @@ function Tile({
 }
 
 function Features() {
+  const t = useTranslation();
   return (
     <section id="features" className="scroll-mt-20 py-20 lg:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <SectionTitle eyebrow="Возможности" title="Всё, что нужно для обмена — и ничего лишнего" />
+        <SectionTitle eyebrow={t('Возможности')} title={t('Всё, что нужно для обмена — и ничего лишнего')} />
         <div className="grid gap-4 md:grid-cols-6">
           <Tile
             className="md:col-span-4"
-            title="Вишлист, который читают"
-            text="Желания со ссылками, «что не дарить» красным карандашом и размеры одежды. У каждой группы свой список."
+            title={t('Вишлист, который читают')}
+            text={t(
+              'Желания со ссылками, «что не дарить» красным карандашом и размеры одежды. У каждой группы свой список.',
+            )}
           >
             <div className="w-full rounded-[18px] bg-surface p-4 text-[14px]">
-              <p className="font-medium">1. Скетчбук A5, плотная бумага</p>
-              <p className="mt-1 font-medium">2. Чай улун, не пакетики</p>
+              <p className="font-medium">{t('1. Скетчбук A5, плотная бумага')}</p>
+              <p className="mt-1 font-medium">{t('2. Чай улун, не пакетики')}</p>
               <p className="mt-3">
-                <span className="text-danger">Не дарить:</span>{' '}
-                <span className="strike-pencil text-text">свечи</span>,{' '}
-                <span className="strike-pencil text-text">носки с оленями</span>
+                <span className="text-danger">{t('Не дарить:')}</span>{' '}
+                <span className="strike-pencil text-text">{t('свечи')}</span>,{' '}
+                <span className="strike-pencil text-text">{t('носки с оленями')}</span>
               </p>
             </div>
           </Tile>
           <Tile
             className="md:col-span-2"
             tone="pine"
-            title="Анонимный чат"
-            text="Спроси размер или любимый чай. Санта — варежка, его имени нет ни в одном ответе сервера."
+            title={t('Анонимный чат')}
+            text={t(
+              'Спроси размер или любимый чай. Санта — варежка, его имени нет ни в одном ответе сервера.',
+            )}
           >
             <div className="-mx-3 flex w-[calc(100%+24px)] justify-between">
               {[1, 2, 3].map((n) => (
@@ -363,33 +391,37 @@ function Features() {
           <Tile
             className="md:col-span-2"
             tone="night"
-            title="Гирлянда группы"
-            text="Организатор видит, сколько подарков уже вручили. Лампочка — подарок, но не человек."
+            title={t('Гирлянда группы')}
+            text={t('Организатор видит, сколько подарков уже вручили. Лампочка — подарок, но не человек.')}
           >
-            <Garland total={8} lit={5} label="Вручено 5 подарков из 8" className="[&_svg]:h-20" />
+            <Garland total={8} lit={5} label={t('Вручено 5 подарков из 8')} className="[&_svg]:h-20" />
           </Tile>
           <Tile
             className="md:col-span-2"
-            title="Исключения"
-            text="Пары и семьи можно развести. Если так жеребьёвка не сходится, Hohoho скажет, кто мешает."
+            title={t('Исключения')}
+            text={t(
+              'Пары и семьи можно развести. Если так жеребьёвка не сходится, Hohoho скажет, кто мешает.',
+            )}
           >
             <div className="flex flex-wrap gap-2 text-[14px]">
               <span className="rounded-full bg-accent-tint px-3 py-1.5 font-medium text-accent">
-                Айгерим + Боря
+                {t('Айгерим + Боря')}
               </span>
-              <span className="rounded-full bg-fill px-3 py-1.5">не дарят друг другу</span>
+              <span className="rounded-full bg-fill px-3 py-1.5">{t('не дарят друг другу')}</span>
             </div>
           </Tile>
           <Tile
             className="md:col-span-2"
-            title="Напоминания"
-            text="На почту или в Telegram: жеребьёвка прошла, новое сообщение, три дня до вручения. Ночью тихо."
+            title={t('Напоминания')}
+            text={t(
+              'На почту или в Telegram: жеребьёвка прошла, новое сообщение, три дня до вручения. Ночью тихо.',
+            )}
           >
             <div className="flex items-center gap-3 rounded-[18px] bg-surface p-3 text-[13px]">
               <LogoMark size={36} className="rounded-[10px]" />
               <span>
                 <b className="block font-semibold">Hohoho</b>
-                <span className="text-muted">Бумажки вытянуты. Открой конверт</span>
+                <span className="text-muted">{t('Бумажки вытянуты. Открой конверт')}</span>
               </span>
             </div>
           </Tile>
@@ -409,13 +441,14 @@ const platforms: { name: string; note: string; ready: boolean; icon: IconName }[
 ];
 
 function Platforms() {
+  const t = useTranslation();
   return (
     <section className="pb-20 lg:pb-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <SectionTitle eyebrow="Где работает" title="Открывается там, где вы уже переписываетесь" />
+        <SectionTitle eyebrow={t('Где работает')} title={t('Открывается там, где вы уже переписываетесь')} />
         <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {platforms.map((platform) => (
-            <Reveal as="li" key={platform.name} className="rounded-[24px] bg-raised p-5 shadow-card">
+            <Reveal as="li" key={t(platform.name)} className="rounded-[24px] bg-raised p-5 shadow-card">
               <span
                 className={cn(
                   'inline-flex rounded-full px-2.5 py-1 text-[12px] font-semibold',
@@ -424,10 +457,10 @@ function Platforms() {
                     : 'bg-fill text-muted',
                 )}
               >
-                {platform.ready ? 'Уже работает' : 'В планах'}
+                {platform.ready ? t('Уже работает') : t('В планах')}
               </span>
-              <p className="mt-4 font-display text-[22px] font-semibold text-heading">{platform.name}</p>
-              <p className="mt-1 text-[14px] leading-5 text-muted">{platform.note}</p>
+              <p className="mt-4 font-display text-[22px] font-semibold text-heading">{t(platform.name)}</p>
+              <p className="mt-1 text-[14px] leading-5 text-muted">{t(platform.note)}</p>
             </Reveal>
           ))}
         </ul>
@@ -466,23 +499,24 @@ const faq: { q: string; a: string }[] = [
 ];
 
 function Faq() {
+  const t = useTranslation();
   return (
     <section id="faq" className="scroll-mt-20 pb-20 lg:pb-28">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <SectionTitle eyebrow="Вопросы" title="Коротко о важном" />
+        <SectionTitle eyebrow={t('Вопросы')} title={t('Коротко о важном')} />
         <div className="overflow-hidden rounded-[28px] bg-raised shadow-card">
           {faq.map((item) => (
             <details
-              key={item.q}
+              key={t(item.q)}
               className="group border-b-[0.5px] border-separator last:border-b-0 [&_summary::-webkit-details-marker]:hidden"
             >
               <summary className="press flex cursor-pointer list-none items-center gap-4 px-5 py-4 text-[17px] font-medium">
-                <span className="flex-1">{item.q}</span>
+                <span className="flex-1">{t(item.q)}</span>
                 <span className="grid size-7 shrink-0 place-items-center rounded-full bg-fill text-muted transition-transform duration-300 ease-[var(--ease-spring)] group-open:rotate-45">
                   <Icon name="plus" size={16} />
                 </span>
               </summary>
-              <p className="px-5 pb-5 text-[15px] leading-[23px] text-muted">{item.a}</p>
+              <p className="px-5 pb-5 text-[15px] leading-[23px] text-muted">{t(item.a)}</p>
             </details>
           ))}
         </div>
@@ -494,6 +528,7 @@ function Faq() {
 /* ───────────── финал ───────────── */
 
 function FinalCta({ signedIn }: { signedIn: boolean }) {
+  const t = useTranslation();
   return (
     <section className="px-4 pb-6 sm:px-6">
       <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-[#0f1b2d] text-[#eef2f6]">
@@ -508,24 +543,24 @@ function FinalCta({ signedIn }: { signedIn: boolean }) {
         <div className="absolute inset-0 bg-[linear-gradient(0deg,#0f1b2d_20%,rgb(15_27_45/0.4)_70%,transparent)]" />
         <div className="relative px-6 pt-48 pb-12 text-center sm:pt-56 lg:pt-64 lg:pb-16">
           <h2 className="text-[34px] leading-10 text-[#eef2f6] lg:text-[48px] lg:leading-[56px]">
-            Шапка уже ждёт бумажки
+            {t('Шапка уже ждёт бумажки')}
           </h2>
           <p className="mx-auto mt-3 max-w-md text-[17px] leading-[26px] text-[#a9b6c6]">
-            Группа собирается за пару минут. Остальное Hohoho сделает сам — и никому не проболтается.
+            {t('Группа собирается за пару минут. Остальное Hohoho сделает сам — и никому не проболтается.')}
           </p>
           <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
             <ButtonLink
               to={signedIn ? paths.newGroup : paths.signUp}
               className="bg-[#e8742a]! text-[#0f1b2d]! sm:min-w-52"
             >
-              Создать группу
+              {t('Создать группу')}
             </ButtonLink>
             <ButtonLink
               to={paths.join()}
               variant="secondary"
               className="bg-white/12! text-[#eef2f6]! hover:bg-white/20! sm:min-w-44"
             >
-              У меня есть код
+              {t('У меня есть код')}
             </ButtonLink>
           </div>
         </div>
@@ -535,20 +570,21 @@ function FinalCta({ signedIn }: { signedIn: boolean }) {
 }
 
 function Footer() {
+  const t = useTranslation();
   return (
     <footer className="pb-safe mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-[13px] text-muted sm:flex-row sm:px-6">
       <p>
-        <Logo size={22} className="mr-1.5 align-middle" /> — Тайный Санта для своих
+        <Logo size={22} className="mr-1.5 align-middle" /> {t('— Тайный Санта для своих')}
       </p>
-      <nav aria-label="Ссылки внизу" className="flex gap-5">
+      <nav aria-label={t('Ссылки внизу')} className="flex gap-5">
         <Link to={paths.signIn} className="hover:text-text">
-          Войти
+          {t('Войти')}
         </Link>
         <Link to={paths.join()} className="hover:text-text">
-          Вступить по коду
+          {t('Вступить по коду')}
         </Link>
         <a href="#faq" className="hover:text-text">
-          Вопросы
+          {t('Вопросы')}
         </a>
       </nav>
     </footer>
@@ -558,9 +594,10 @@ function Footer() {
 /* ───────────── страница ───────────── */
 
 export function LandingPage() {
+  const t = useTranslation();
   const session = useSessionQuery();
   const signedIn = Boolean(session.data);
-  useDocumentTitle(['Тайный Санта без бумажек и спойлеров']);
+  useDocumentTitle([t('Тайный Санта без бумажек и спойлеров')]);
 
   return (
     <div className="min-h-dvh">
@@ -568,7 +605,7 @@ export function LandingPage() {
         href="#how"
         className="sr-only z-50 rounded-full bg-accent px-4 py-2 text-on-accent focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
-        К содержанию
+        {t('К содержанию')}
       </a>
       <TopBar signedIn={signedIn} />
       <main>

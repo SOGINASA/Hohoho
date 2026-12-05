@@ -1,3 +1,4 @@
+import { t as translate } from '@/shared/lib/i18n';
 import type { UserDto } from '@/entities/session';
 import { http } from '@/shared/api';
 
@@ -25,7 +26,7 @@ async function shrink(file: File): Promise<Blob> {
   bitmap.close();
   return new Promise((resolve, reject) =>
     canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error('Не удалось обработать фото'))),
+      (blob) => (blob ? resolve(blob) : reject(new Error(translate('Не удалось обработать фото')))),
       'image/jpeg',
       0.85,
     ),
@@ -33,7 +34,7 @@ async function shrink(file: File): Promise<Blob> {
 }
 
 export async function uploadAvatar(file: File) {
-  if (!file.type.startsWith('image/')) throw new Error('Нужна картинка');
+  if (!file.type.startsWith('image/')) throw new Error(translate('Нужна картинка'));
   const body = new FormData();
   body.append('file', await shrink(file), 'avatar.jpg');
   return http<{ user: UserDto }>('/auth/avatar', { method: 'POST', body });

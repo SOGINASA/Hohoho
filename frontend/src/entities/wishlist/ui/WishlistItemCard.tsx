@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import type { ReactNode } from 'react';
 import { formatMoney } from '@/shared/lib/money';
 import { shopDomain } from '@/shared/lib/url';
@@ -18,6 +19,7 @@ export function WishlistItemCard({
   /** Только что добавлено или изменено: всплывает и на секунду подсвечивается */
   highlight?: boolean;
 }) {
+  const t = useTranslation();
   const domain = item.url ? shopDomain(item.url) : null;
   return (
     <li
@@ -48,7 +50,7 @@ export function WishlistItemCard({
           >
             <Icon name="tag" size={16} />
             <span className="truncate">{domain}</span>
-            <span className="sr-only">(откроется в новой вкладке)</span>
+            <span className="sr-only">{t('(откроется в новой вкладке)')}</span>
           </a>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useSessionQuery } from '@/entities/session';
 import { paths } from '@/shared/routes';
@@ -6,13 +7,14 @@ import { Spinner } from '@/shared/ui/spinner';
 
 /** Помогает навигации; защиту данных обеспечивает бэкенд (architecture.md, раздел 9) */
 export function RequireSession() {
+  const t = useTranslation();
   const session = useSessionQuery();
   const location = useLocation();
 
   if (session.isPending) {
     return (
       <div className="grid min-h-dvh place-items-center text-accent">
-        <Spinner label="Загружаю" />
+        <Spinner label={t('Загружаю')} />
       </div>
     );
   }

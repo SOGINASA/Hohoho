@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useRef, useState, type PointerEvent } from 'react';
 import { NavLink, matchPath, useLocation, useNavigate } from 'react-router';
 import { cn } from '@/shared/lib/classnames';
@@ -25,6 +26,7 @@ function activeIndex(items: NavItem[], pathname: string) {
  * встаёт на ближайшую вкладку. Обычное касание работает как обычная ссылка.
  */
 export function MobileNavigation({ items, label }: { items: NavItem[]; label: string }) {
+  const t = useTranslation();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const barRef = useRef<HTMLDivElement>(null);
@@ -137,7 +139,7 @@ export function MobileNavigation({ items, label }: { items: NavItem[]; label: st
                   {item.badge ? (
                     <span className="absolute -top-1.5 left-[15px] grid h-[18px] min-w-[18px] place-items-center rounded-full bg-cranberry px-1 text-[11px] leading-none font-semibold text-white tabular">
                       {item.badge}
-                      <span className="sr-only"> непрочитанных</span>
+                      <span className="sr-only"> {t('непрочитанных')}</span>
                     </span>
                   ) : null}
                 </span>

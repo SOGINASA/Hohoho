@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useRef, type PointerEvent } from 'react';
 import { cn } from '../../lib/classnames';
 import { Icon } from '../icon';
@@ -23,6 +24,7 @@ function SuccessMark() {
 }
 
 function ToastItem({ item }: { item: Toast }) {
+  const t = useTranslation();
   const dismiss = useToastStore((state) => state.dismiss);
   const drag = useRef<{ y: number; dy: number } | null>(null);
   const node = useRef<HTMLDivElement>(null);
@@ -93,7 +95,7 @@ function ToastItem({ item }: { item: Toast }) {
           onClick={() => dismiss(item.id)}
           className="grid size-8 shrink-0 place-items-center rounded-full text-muted hover:bg-fill"
         >
-          <Icon name="close" size={16} label="Скрыть" />
+          <Icon name="close" size={16} label={t('Скрыть')} />
         </button>
       )}
     </div>

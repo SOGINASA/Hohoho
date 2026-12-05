@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useState, type FormEvent } from 'react';
 import type { WishlistItem } from '@/entities/wishlist';
 import { getErrorMessage } from '@/shared/api';
@@ -28,6 +29,7 @@ interface Props {
 }
 
 export function WishlistItemForm({ groupId, item, onDone, onCancel }: Props) {
+  const t = useTranslation();
   const [values, setValues] = useState<WishlistItemInput>({
     title: item?.title ?? '',
     comment: item?.comment ?? '',
@@ -81,10 +83,10 @@ export function WishlistItemForm({ groupId, item, onDone, onCancel }: Props) {
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       <FormField
-        label="Ссылка на товар"
+        label={t('Ссылка на товар')}
         optional
         error={errors.url}
-        hint="Вставь ссылку — подставим название и цену"
+        hint={t('Вставь ссылку — подставим название и цену')}
       >
         <Input
           value={values.url}
@@ -98,14 +100,14 @@ export function WishlistItemForm({ groupId, item, onDone, onCancel }: Props) {
         <div aria-live="polite" className="-mt-2">
           {preview.isFetching && (
             <p className="flex items-center gap-2 text-sm text-muted">
-              <Spinner /> Смотрю страницу…
+              <Spinner /> {t('Смотрю страницу…')}
             </p>
           )}
           {!preview.isFetching && preview.isError && (
             <p className="text-sm text-muted">
               {getErrorMessage(
                 preview.error,
-                'Страницу прочитать не вышло. Название впиши сам, ссылка сохранится.',
+                t('Страницу прочитать не вышло. Название впиши сам, ссылка сохранится.'),
               )}
             </p>
           )}
@@ -123,7 +125,7 @@ export function WishlistItemForm({ groupId, item, onDone, onCancel }: Props) {
                 </span>
               )}
               <span className="min-w-0 flex-1 text-[15px] leading-5">
-                <b className="block truncate font-semibold">{preview.data.title ?? 'Без названия'}</b>
+                <b className="block truncate font-semibold">{preview.data.title ?? t('Без названия')}</b>
                 <span className="text-muted">
                   {preview.data.site}
                   {values.price && ` · ${formatMoney(values.price)}`}
@@ -133,22 +135,22 @@ export function WishlistItemForm({ groupId, item, onDone, onCancel }: Props) {
           )}
         </div>
       )}
-      <FormField label="Что хочешь" error={errors.title}>
+      <FormField label={t('Что хочешь')} error={errors.title}>
         <Input
           value={values.title}
           maxLength={120}
           autoFocus={Boolean(item)}
           onChange={(event) => setValues({ ...values, title: event.target.value })}
-          placeholder="настолка для двоих"
+          placeholder={t('настолка для двоих')}
         />
       </FormField>
-      <FormField label="Подробности" optional>
+      <FormField label={t('Подробности')} optional>
         <Textarea
           value={values.comment}
           maxLength={500}
           rows={2}
           onChange={(event) => setValues({ ...values, comment: event.target.value })}
-          placeholder="Что-нибудь вроде «Каркассона», но партия покороче"
+          placeholder={t('Что-нибудь вроде «Каркассона», но партия покороче')}
         />
       </FormField>
       {mutation.isError && (
@@ -158,11 +160,11 @@ export function WishlistItemForm({ groupId, item, onDone, onCancel }: Props) {
       )}
       <div className="flex flex-col gap-2 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:flex-row">
         <Button type="submit" loading={mutation.isPending} block className="sm:w-auto">
-          {item ? 'Сохранить' : 'Добавить в список'}
+          {item ? t('Сохранить') : t('Добавить в список')}
         </Button>
         {onCancel && (
           <Button variant="ghost" onClick={onCancel}>
-            Отмена
+            {t('Отмена')}
           </Button>
         )}
       </div>

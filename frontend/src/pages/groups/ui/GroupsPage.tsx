@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { Outlet } from 'react-router';
 import { useGroupsQuery } from '@/entities/group';
 import { useDocumentTitle } from '@/shared/lib/document-title';
@@ -12,22 +13,23 @@ import { GroupsList } from './GroupsList';
 import { NotificationCenter } from './NotificationCenter';
 
 export function GroupsPage() {
+  const t = useTranslation();
   const groups = useGroupsQuery();
-  useDocumentTitle(['Мои группы']);
+  useDocumentTitle([t('Мои группы')]);
 
   return (
     <PageContainer>
       <PageHeader
-        title="Мои группы"
+        title={t('Мои группы')}
         action={
           <div className="flex items-center gap-2">
             {groups.data?.length ? (
               <>
                 <ButtonLink to={paths.newGroup} size="sm">
-                  <Icon name="plus" size={18} /> Создать
+                  <Icon name="plus" size={18} /> {t('Создать')}
                 </ButtonLink>
                 <ButtonLink to={paths.join()} size="sm" variant="secondary">
-                  У меня код
+                  {t('У меня код')}
                 </ButtonLink>
               </>
             ) : null}

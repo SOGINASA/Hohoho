@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useParams } from 'react-router';
 import { useGroupMembersQuery, useGroupQuery } from '@/entities/group';
 import { InviteMembersDialog, InviteTicket } from '@/features/invite-members';
@@ -9,10 +10,11 @@ import { SkeletonList } from '@/shared/ui/skeleton';
 import { MemberList } from './MemberList';
 
 export function GroupMembersPage() {
+  const t = useTranslation();
   const { groupId = '' } = useParams();
   const { data: group } = useGroupQuery(groupId);
   const members = useGroupMembersQuery(groupId);
-  useDocumentTitle(['Участники', group?.name]);
+  useDocumentTitle([t('Участники'), group?.name]);
   if (!group) return null;
 
   const gathering = group.phase === 'gathering';
@@ -21,10 +23,14 @@ export function GroupMembersPage() {
   return (
     <PageContainer>
       <PageHeader
-        title="Участники"
+        title={t('Участники')}
         description={
           members.data
-            ? `${plural(members.data.length, ['человек', 'человека', 'человек'])}, вишлист заполнили ${filled}`
+            ? t(
+                '{0}, вишлист заполнили {1}',
+                plural(members.data.length, ['человек', 'человека', 'человек']),
+                filled,
+              )
             : undefined
         }
         action={
@@ -33,9 +39,9 @@ export function GroupMembersPage() {
       />
       <div className="flex flex-col gap-8">
         {gathering && members.data && members.data.length < 3 && (
-          <Section title="Позови ещё">
+          <Section title={t('Позови ещё')}>
             <p className="text-muted">
-              Нужно хотя бы трое, иначе все всё поймут. Отправь ссылку в общий чат или продиктуй код.
+              {t('Нужно хотя бы трое, иначе все всё поймут. Отправь ссылку в общий чат или продиктуй код.')}
             </p>
             <InviteTicket code={group.inviteCode} />
           </Section>

@@ -1,3 +1,4 @@
+import { t as translate, useTranslation } from '@/shared/lib/i18n';
 import { useState } from 'react';
 import { Button } from '@/shared/ui/button';
 import { Dialog } from '@/shared/ui/dialog';
@@ -9,12 +10,13 @@ import { InviteTicket } from './InviteTicket';
 export function InviteMembersDialog({
   code,
   groupName,
-  trigger = 'Позвать людей',
+  trigger = translate('Позвать людей'),
 }: {
   code: string;
   groupName: string;
   trigger?: string;
 }) {
+  const t = useTranslation();
   const [open, setOpen] = useState(false);
   const invitation = useInvitation(code, groupName);
 
@@ -26,8 +28,10 @@ export function InviteMembersDialog({
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
-        title="Позвать в группу"
-        description="Отправь ссылку в общий чат. Кто откроет, сразу попадёт в группу. Можно продиктовать и код."
+        title={t('Позвать в группу')}
+        description={t(
+          'Отправь ссылку в общий чат. Кто откроет, сразу попадёт в группу. Можно продиктовать и код.',
+        )}
       >
         <div className="flex flex-col gap-4 pb-5">
           <InviteTicket code={code} />
@@ -41,7 +45,7 @@ export function InviteMembersDialog({
             <CopyInvitationButton copied={invitation.copied} onCopy={invitation.copy} />
             {invitation.canShare && (
               <Button variant="ghost" onClick={invitation.share}>
-                <Icon name="send" size={20} /> Поделиться
+                <Icon name="send" size={20} /> {t('Поделиться')}
               </Button>
             )}
           </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { getErrorMessage } from '@/shared/api';
 import { Icon } from '@/shared/ui/icon';
 import { Spinner } from '@/shared/ui/spinner';
@@ -17,6 +18,7 @@ export function WishlistItemActions({
   /** Вернули удалённое — id нового желания, чтобы подсветить */
   onRestored?: (itemId: string) => void;
 }) {
+  const t = useTranslation();
   const { remove, add } = useWishlistItemEditor(groupId);
   const { id: itemId, title } = item;
 
@@ -25,9 +27,9 @@ export function WishlistItemActions({
     remove.mutate(itemId, {
       onError: (error) => toast(getErrorMessage(error), 'danger'),
       onSuccess: () =>
-        toast(`«${title}» убрано из списка`, 'neutral', {
+        toast(t('«{0}» убрано из списка', title), 'neutral', {
           action: {
-            label: 'Вернуть',
+            label: t('Вернуть'),
             onClick: () =>
               add.mutate(
                 {
@@ -52,7 +54,7 @@ export function WishlistItemActions({
         onClick={onEdit}
         className="grid size-11 place-items-center rounded-full text-muted hover:bg-surface"
       >
-        <Icon name="edit" size={20} label={`Изменить «${title}»`} />
+        <Icon name="edit" size={20} label={t('Изменить «{0}»', title)} />
       </button>
       <button
         type="button"
@@ -60,7 +62,7 @@ export function WishlistItemActions({
         onClick={removeWithUndo}
         className="grid size-11 place-items-center rounded-full text-muted hover:bg-surface hover:text-danger"
       >
-        {remove.isPending ? <Spinner /> : <Icon name="trash" size={20} label={`Удалить «${title}»`} />}
+        {remove.isPending ? <Spinner /> : <Icon name="trash" size={20} label={t('Удалить «{0}»', title)} />}
       </button>
     </div>
   );

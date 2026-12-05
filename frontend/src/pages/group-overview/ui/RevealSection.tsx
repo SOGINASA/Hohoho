@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useNavigate } from 'react-router';
 import type { Group } from '@/entities/group';
 import { RunRevealDialog } from '@/features/run-reveal';
@@ -8,33 +9,38 @@ import { List, ListItem } from '@/shared/ui/list';
 
 /** После жеребьёвки: голос за раскрытие, в день вручения — кнопка организатора, потом ссылка на пары */
 export function RevealSection({ group }: { group: Group }) {
+  const t = useTranslation();
   const navigate = useNavigate();
   const { reveal } = group;
 
   if (reveal.revealed) {
     return (
-      <List header="Раскрытие">
+      <List header={t('Раскрытие')}>
         <ListItem
           to={paths.reveal(group.id)}
           icon="eye"
           tint="foil"
-          title="Кто кому дарил"
-          subtitle="Пары раскрыты — смотри, кто был чьим Сантой"
+          title={t('Кто кому дарил')}
+          subtitle={t('Пары раскрыты — смотри, кто был чьим Сантой')}
         />
       </List>
     );
   }
 
-  const tally = `«За» — ${reveal.votes} из ${plural(group.memberCount, ['участника', 'участников', 'участников'])}`;
+  const tally = t(
+    '«За» — {0} из {1}',
+    reveal.votes,
+    plural(group.memberCount, ['участника', 'участников', 'участников']),
+  );
   const footer = reveal.available
     ? group.isOrganizer
-      ? `${tally}. Раскрыть пары можешь ты, когда все обменяются.`
-      : `${tally}. Решение за организатором.`
-    : `${tally}. Раскрыть пары можно в день вручения.`;
+      ? t('{0}. Раскрыть пары можешь ты, когда все обменяются.', tally)
+      : t('{0}. Решение за организатором.', tally)
+    : t('{0}. Раскрыть пары можно в день вручения.', tally);
 
   return (
     <div className="flex flex-col gap-3">
-      <List header="Раскрытие" footer={footer}>
+      <List header={t('Раскрытие')} footer={footer}>
         <RevealVoteRow groupId={group.id} myVote={reveal.myVote} />
       </List>
       {group.isOrganizer && reveal.available && (

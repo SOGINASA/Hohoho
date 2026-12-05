@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useState } from 'react';
 import { getErrorMessage } from '@/shared/api';
 import { FormField } from '@/shared/ui/form-field';
@@ -7,6 +8,7 @@ import { SaveStatus } from './SaveStatus';
 
 /** Автосохранение при уходе из поля, подпись «сохранено» карандашным цветом */
 export function DoNotGiftField({ groupId, initial }: { groupId: string; initial: string }) {
+  const t = useTranslation();
   const [value, setValue] = useState(initial);
   const [saved, setSaved] = useState(false);
   const save = useWishlistPreferences(groupId);
@@ -33,9 +35,11 @@ export function DoNotGiftField({ groupId, initial }: { groupId: string; initial:
 
   return (
     <FormField
-      label={<span className="text-danger">Что не дарить</span>}
-      hint={<SaveStatus pending={save.isPending} saved={saved} idle={'Через запятую или с новой строки'} />}
-      error={save.isError ? `${getErrorMessage(save.error)} Текст на месте, попробуй ещё раз.` : null}
+      label={<span className="text-danger">{t('Что не дарить')}</span>}
+      hint={
+        <SaveStatus pending={save.isPending} saved={saved} idle={t('Через запятую или с новой строки')} />
+      }
+      error={save.isError ? t('{0} Текст на месте, попробуй ещё раз.', getErrorMessage(save.error)) : null}
     >
       <Textarea
         value={value}
@@ -43,7 +47,7 @@ export function DoNotGiftField({ groupId, initial }: { groupId: string; initial:
         rows={2}
         onChange={(event) => setValue(event.target.value)}
         onBlur={commit}
-        placeholder="свечи, носки с оленями, сладкое"
+        placeholder={t('свечи, носки с оленями, сладкое')}
       />
     </FormField>
   );

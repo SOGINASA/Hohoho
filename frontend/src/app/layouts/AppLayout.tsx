@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { Outlet, useLocation, useMatch, useNavigate } from 'react-router';
 import { usePreferences } from '@/shared/lib/preferences';
 import { useTelegramBackButton } from '@/shared/lib/telegram';
@@ -13,6 +14,7 @@ const rootNav = [
 ];
 
 export function AppLayout() {
+  const t = useTranslation();
   const snow = usePreferences((state) => state.snow);
   const inGroup = useMatch('/groups/:groupId/*');
   const isNewGroup = useMatch(paths.newGroup);
@@ -32,7 +34,12 @@ export function AppLayout() {
         <Outlet />
       </div>
       {/* Внутри группы нижнюю панель рисует GroupLayout */}
-      {(!inGroup || isNewGroup) && <MobileNavigation items={rootNav} label="Основное меню" />}
+      {(!inGroup || isNewGroup) && (
+        <MobileNavigation
+          items={rootNav.map((item) => ({ ...item, label: t(item.label) }))}
+          label={t('Основное меню')}
+        />
+      )}
       {snow && <Snow />}
     </div>
   );

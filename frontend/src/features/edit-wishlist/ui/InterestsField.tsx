@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useState } from 'react';
 import { getErrorMessage } from '@/shared/api';
 import { FormField } from '@/shared/ui/form-field';
@@ -7,6 +8,7 @@ import { SaveStatus } from './SaveStatus';
 
 /** Чем увлекаешься: подсказка Санте, если конкретных желаний мало. Сохраняется при уходе из поля. */
 export function InterestsField({ groupId, initial }: { groupId: string; initial: string }) {
+  const t = useTranslation();
   const [value, setValue] = useState(initial);
   const [saved, setSaved] = useState(false);
   const save = useWishlistPreferences(groupId);
@@ -32,16 +34,16 @@ export function InterestsField({ groupId, initial }: { groupId: string; initial:
 
   return (
     <FormField
-      label="Интересы"
+      label={t('Интересы')}
       optional
       hint={
         <SaveStatus
           pending={save.isPending}
           saved={saved}
-          idle={'Хобби, любимые вещи — Санте будет от чего оттолкнуться'}
+          idle={t('Хобби, любимые вещи — Санте будет от чего оттолкнуться')}
         />
       }
-      error={save.isError ? `${getErrorMessage(save.error)} Текст на месте, попробуй ещё раз.` : null}
+      error={save.isError ? t('{0} Текст на месте, попробуй ещё раз.', getErrorMessage(save.error)) : null}
     >
       <Textarea
         value={value}
@@ -49,7 +51,7 @@ export function InterestsField({ groupId, initial }: { groupId: string; initial:
         rows={2}
         onChange={(event) => setValue(event.target.value)}
         onBlur={commit}
-        placeholder="настолки, походы, чай, комиксы"
+        placeholder={t('настолки, походы, чай, комиксы')}
       />
     </FormField>
   );

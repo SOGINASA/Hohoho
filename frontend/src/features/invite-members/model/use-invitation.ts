@@ -1,3 +1,4 @@
+import { t as translate } from '@/shared/lib/i18n';
 import { useState } from 'react';
 import { invitationLink } from '../api/create-invitation';
 
@@ -19,8 +20,8 @@ export function useInvitation(code: string, groupName: string) {
   const share = async () => {
     try {
       await navigator.share({
-        title: `Тайный Санта: ${groupName}`,
-        text: `Тебя зовут в «${groupName}». Код: ${code}`,
+        title: translate('Тайный Санта: {0}', groupName),
+        text: translate('Тебя зовут в «{0}». Код: {1}', groupName, code),
         url: link,
       });
     } catch {

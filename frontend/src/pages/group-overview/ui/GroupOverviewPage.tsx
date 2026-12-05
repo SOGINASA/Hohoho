@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { Link, useParams } from 'react-router';
 import { GroupBudget, GroupPhaseBadge, useGroupQuery } from '@/entities/group';
 import { CopyInviteCodeButton } from '@/features/invite-members';
@@ -13,6 +14,7 @@ import { MyGiftProgress } from './MyGiftProgress';
 import { RevealSection } from './RevealSection';
 
 export function GroupOverviewPage() {
+  const t = useTranslation();
   const { groupId = '' } = useParams();
   const { data: group } = useGroupQuery(groupId);
   useDocumentTitle([group?.name]);
@@ -23,8 +25,8 @@ export function GroupOverviewPage() {
     <ListItem
       icon="copy"
       tint="foil"
-      title="Код приглашения"
-      subtitle="Друзья вводят его в «У меня код»"
+      title={t('Код приглашения')}
+      subtitle={t('Друзья вводят его в «У меня код»')}
       trailing={<CopyInviteCodeButton code={group.inviteCode} />}
     />
   );
@@ -37,8 +39,10 @@ export function GroupOverviewPage() {
         description={
           <span className="flex flex-wrap gap-x-4 gap-y-1">
             <GroupBudget budget={group.budget} />
-            <span>{plural(group.memberCount, ['участник', 'участника', 'участников'])}</span>
-            <span>организатор — {group.isOrganizer ? 'ты' : group.organizerName}</span>
+            <span>{plural(group.memberCount, [t('участник'), t('участника'), t('участников')])}</span>
+            <span>
+              {t('организатор —')} {group.isOrganizer ? t('ты') : group.organizerName}
+            </span>
           </span>
         }
       />
@@ -54,39 +58,41 @@ export function GroupOverviewPage() {
               <Icon name="list" size={22} />
             </span>
             <span className="min-w-0 flex-1 text-[15px] leading-5">
-              <b className="block text-[17px] leading-[22px] font-semibold text-accent">Заполни вишлист</b>
-              <span className="text-muted">Хотя бы одно желание — и Санте проще</span>
+              <b className="block text-[17px] leading-[22px] font-semibold text-accent">
+                {t('Заполни вишлист')}
+              </b>
+              <span className="text-muted">{t('Хотя бы одно желание — и Санте проще')}</span>
             </span>
             <Icon name="chevronRight" size={18} className="shrink-0 text-muted/60" />
           </Link>
         )}
 
         {gathering && group.isOrganizer && (
-          <List header="Пока собираемся">
+          <List header={t('Пока собираемся')}>
             <ListItem
               to={paths.members(group.id)}
               icon="plus"
               tint="accent"
-              title="Позвать людей"
-              subtitle="Ссылка для мессенджера и напоминания"
+              title={t('Позвать людей')}
+              subtitle={t('Ссылка для мессенджера и напоминания')}
             />
             {codeRow}
             <ListItem
               to={paths.draw(group.id)}
               icon="hat"
               tint="pine"
-              title="К жеребьёвке"
-              subtitle="Проверить готовность и тянуть бумажки"
+              title={t('К жеребьёвке')}
+              subtitle={t('Проверить готовность и тянуть бумажки')}
             />
           </List>
         )}
 
-        {gathering && !group.isOrganizer && <List header="Пока собираемся">{codeRow}</List>}
+        {gathering && !group.isOrganizer && <List header={t('Пока собираемся')}>{codeRow}</List>}
 
         {gathering && !group.isOrganizer && (
           <p className="text-muted">
-            Бумажки ещё в шапке. Когда {group.organizerName} запустит жеребьёвку, здесь появится, кому ты
-            даришь.
+            {t('Бумажки ещё в шапке. Когда')} {group.organizerName}{' '}
+            {t('запустит жеребьёвку, здесь появится, кому ты даришь.')}
           </p>
         )}
 
@@ -94,12 +100,12 @@ export function GroupOverviewPage() {
         {!gathering && group.isOrganizer && <GroupProgress groupId={group.id} />}
         {!gathering && <RevealSection group={group} />}
 
-        <List header="Ещё">
+        <List header={t('Ещё')}>
           <ListItem
             to={paths.members(group.id)}
             icon="users"
             tint="night"
-            title="Участники"
+            title={t('Участники')}
             detail={group.memberCount}
           />
           {group.isOrganizer && (
@@ -107,8 +113,8 @@ export function GroupOverviewPage() {
               to={paths.draw(group.id)}
               icon="scissors"
               tint="cranberry"
-              title="Жеребьёвка и исключения"
-              subtitle={gathering ? 'Кто не дарит друг другу' : 'Уже прошла'}
+              title={t('Жеребьёвка и исключения')}
+              subtitle={gathering ? t('Кто не дарит друг другу') : t('Уже прошла')}
             />
           )}
           {group.isOrganizer && (
@@ -116,8 +122,8 @@ export function GroupOverviewPage() {
               to={paths.settings(group.id)}
               icon="settings"
               tint="muted"
-              title="Настройки группы"
-              subtitle="Название, бюджет, даты"
+              title={t('Настройки группы')}
+              subtitle={t('Название, бюджет, даты')}
             />
           )}
         </List>

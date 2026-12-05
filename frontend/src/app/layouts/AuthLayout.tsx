@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router';
 import { Illustration } from '@/shared/ui/illustration';
 import { Logo } from '@/shared/ui/logo';
+import { LanguageSwitcher } from '@/shared/ui/language-switcher';
 
 /** Вход и регистрация: иллюстрация A01 уходит за край, текст слева (раздел 9). На телефоне картинка сверху. */
 export function AuthLayout() {
@@ -24,15 +25,14 @@ export function AuthLayout() {
             eager
             className="hidden h-[38dvh] object-cover object-[50%_20%] night:max-lg:block"
           />
-          <Illustration
-            name="nightWide"
-            eager
-            className="hidden h-full object-cover night:lg:block"
-          />
+          <Illustration name="nightWide" eager className="hidden h-full object-cover night:lg:block" />
         </div>
       </div>
       <main className="pb-safe relative z-10 mx-auto -mt-8 flex w-full max-w-md flex-col justify-center rounded-t-[var(--radius-sheet)] bg-surface px-6 pt-7 pb-8 lg:mt-0 lg:rounded-none lg:bg-transparent lg:py-16">
-        <Logo className="mb-6" size={32} />
+        <div className="mb-6 flex items-center justify-between gap-3">
+          <Logo size={32} />
+          <LanguageSwitcher compact />
+        </div>
         <Outlet />
       </main>
     </div>
