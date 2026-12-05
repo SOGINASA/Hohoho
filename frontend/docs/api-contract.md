@@ -11,7 +11,7 @@
 - Прогресс обновляется раз в `PROGRESS_REFRESH_SECONDS` (по умолчанию 3600, `0` — сразу).
 - Без настроенного бота `/auth/telegram` и `/auth/telegram/link` отвечают 503.
 
-Базовый путь — `/api`. В dev Vite проксирует его на `http://localhost:5000`.
+Базовый путь — `/api`. В dev Vite проксирует его на `http://localhost:1337`.
 
 ## Общие правила
 

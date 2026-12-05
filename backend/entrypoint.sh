@@ -11,4 +11,4 @@ if [ "${RUN_WORKER:-true}" = "true" ]; then
 fi
 
 echo "[entrypoint] Starting gunicorn..."
-exec gunicorn -w 4 --threads 10 -b "0.0.0.0:${PORT:-5000}" --timeout 120 app:app
+exec gunicorn -w 4 --threads 10 -b "0.0.0.0:${PORT:-1337}" --timeout 120 app:app

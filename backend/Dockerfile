@@ -29,7 +29,7 @@ COPY ml/artifacts /app/ml/artifacts
 
 RUN sed -i 's/\r$//' entrypoint.sh && chmod +x entrypoint.sh
 
-EXPOSE 5000
+EXPOSE 1337
 
 CMD ["./entrypoint.sh"]
 

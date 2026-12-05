@@ -13,7 +13,7 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    // Flask из backend/ слушает :5000 и отдаёт API под /api
-    proxy: { '/api': 'http://localhost:5000' },
+    // Flask из backend/ слушает :1337 и отдаёт API под /api
+    proxy: { '/api': 'http://localhost:1337' },
   },
 });

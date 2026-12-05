@@ -37,8 +37,8 @@ npm run dev            # http://localhost:5173
 
 ### С бэкендом
 
-Так настроено по умолчанию (`VITE_USE_MOCKS=false`). Запусти Flask из `backend/` (`python app.py`, порт 5000),
-Vite проксирует `/api` на него. После `npm run build` Flask и сам отдаёт приложение на http://localhost:5000.
+Так настроено по умолчанию (`VITE_USE_MOCKS=false`). Запусти Flask из `backend/` (`python app.py`, порт 1337),
+Vite проксирует `/api` на него. После `npm run build` Flask и сам отдаёт приложение на http://localhost:1337.
 Эндпоинты и ответы описаны в [docs/api-contract.md](docs/api-contract.md).
 
 ## Деплой

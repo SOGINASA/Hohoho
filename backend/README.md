@@ -30,11 +30,11 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 Copy-Item .env.example .env    # только при первой настройке
-python app.py                  # http://localhost:5000, воркер поднимается сам
+python app.py                  # http://localhost:1337, воркер поднимается сам
 ```
 
 Фронтенд — во втором терминале: `cd frontend; npm install; npm run dev` (http://localhost:5173, `/api`
-проксируется на бэкенд). Если фронтенд собран (`npm run build`), Flask отдаёт его сам на порту 5000.
+проксируется на бэкенд). Если фронтенд собран (`npm run build`), Flask отдаёт его сам на порту 1337.
 
 ### PostgreSQL
 

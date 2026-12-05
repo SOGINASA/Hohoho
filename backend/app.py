@@ -203,4 +203,4 @@ if __name__ == '__main__':
     # С перезагрузчиком Flask код выполняется в двух процессах — воркер нужен только в рабочем
     if app.config['RUN_WORKER'] and (not app.debug or os.environ.get('WERKZEUG_RUN_MAIN') == 'true'):
         worker.start_in_background(app)
-    app.run(debug=app.config['DEBUG'], host='0.0.0.0', port=int(os.environ.get('PORT', 5000)))
+    app.run(debug=app.config['DEBUG'], host='0.0.0.0', port=int(os.environ.get('PORT', 1337)))
