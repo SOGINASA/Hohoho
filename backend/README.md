@@ -48,15 +48,15 @@ DATABASE_URL=postgresql://user:password@localhost:5432/hohoho
 
 ## Docker и деплой
 
-Один образ: API, собранный фронтенд и воркер.
+Всё приложение (PostgreSQL, API, воркер, фронтенд на nginx) поднимает [docker-compose.yml](../docker-compose.yml)
+из корня репозитория:
 
 ```powershell
-cd backend
-Copy-Item .env.example .env    # задайте SECRET_KEY, JWT_SECRET_KEY, POSTGRES_PASSWORD
+Copy-Item .env.example .env    # в корне; задайте SECRET_KEY, JWT_SECRET_KEY, POSTGRES_PASSWORD
 docker compose up -d --build --wait
 ```
 
-Приложение: http://localhost:5000, проверка базы: `/api/ready`.
+Приложение: http://localhost:8080, проверка базы: `/api/ready`. Автодеплой на VPS: [deploy/README.md](../deploy/README.md).
 
 На хостинге с Dockerfile (Render, Railway, Fly и т. п.): Dockerfile — `backend/Dockerfile`, контекст сборки —
 корень репозитория. Нужны переменные `DATABASE_URL`, `SECRET_KEY`, `JWT_SECRET_KEY` (длинные случайные строки:
@@ -100,8 +100,8 @@ NOTIFY_QUIET_HOURS=          # уведомления уходят и ночью
 - Аккаунт удаляется из профиля: личные данные стираются, в проведённых жеребьёвках остаётся
   «Удалённый участник».
 
-Ограничения частоты запросов нет: для публичного запуска поставьте перед приложением прокси с rate limit
-(в первую очередь на `/api/auth/login` и `/api/invitations/`).
+Само приложение частоту запросов не ограничивает. В `docker-compose.yml` это делает nginx фронтенда
+(`/api/auth/login`, `/api/auth/register`, `/api/invitations/`); при запуске одним образом нужен свой прокси.
 
 ## [ML] Помощник подарка (бонус)
 

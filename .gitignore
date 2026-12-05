@@ -65,3 +65,7 @@ frontend/src/shared/assets/illustrations/manifest.json
 frontend/src/shared/assets/illustrations/social/
 
 /Frontend-Skills-Kit
+
+# Секреты docker compose
+/.env
+/backups/
