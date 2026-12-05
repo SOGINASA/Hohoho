@@ -37,7 +37,7 @@ struct AuthFlowView: View {
                         }
                         .fontWeight(.semibold)
                     }
-                    if mode == .signIn && app.config.useDemo {
+                    if mode == .signIn {
                         Divider().padding(.vertical, 4)
                         DemoAccountsSection()
                     }

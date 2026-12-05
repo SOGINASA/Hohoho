@@ -9,6 +9,7 @@ import { ButtonLink } from '@/shared/ui/button';
 import { Garland } from '@/shared/ui/garland';
 import { Icon, type IconName } from '@/shared/ui/icon';
 import { Illustration, mittenSpec } from '@/shared/ui/illustration';
+import { Logo, LogoMark } from '@/shared/ui/logo';
 import { useReveal } from '../lib/use-reveal';
 import { PhoneMock } from './PhoneMock';
 
@@ -56,8 +57,8 @@ function TopBar({ signedIn }: { signedIn: boolean }) {
       )}
     >
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 sm:px-6">
-        <Link to="/" className="font-display text-[22px] font-semibold text-heading">
-          Hohoho
+        <Link to="/" aria-label="Hohoho — на главную">
+          <Logo size={30} />
         </Link>
         <nav aria-label="Разделы страницы" className="hidden flex-1 gap-6 text-[15px] text-muted md:flex">
           <a href="#how" className="hover:text-text">
@@ -385,9 +386,7 @@ function Features() {
             text="На почту или в Telegram: жеребьёвка прошла, новое сообщение, три дня до вручения. Ночью тихо."
           >
             <div className="flex items-center gap-3 rounded-[18px] bg-surface p-3 text-[13px]">
-              <span className="grid size-9 place-items-center rounded-[10px] bg-accent text-on-accent">
-                <Icon name="bell" size={18} />
-              </span>
+              <LogoMark size={36} className="rounded-[10px]" />
               <span>
                 <b className="block font-semibold">Hohoho</b>
                 <span className="text-muted">Бумажки вытянуты. Открой конверт</span>
@@ -498,7 +497,14 @@ function FinalCta({ signedIn }: { signedIn: boolean }) {
   return (
     <section className="px-4 pb-6 sm:px-6">
       <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-[#0f1b2d] text-[#eef2f6]">
-        <Illustration name="nightBranch" className="absolute inset-0 h-full object-cover opacity-90" />
+        <Illustration
+          name="nightPortrait"
+          className="absolute inset-0 h-full object-cover object-top opacity-90 sm:hidden"
+        />
+        <Illustration
+          name="nightWide"
+          className="absolute inset-0 hidden h-full object-cover object-[100%_0%] opacity-90 sm:block"
+        />
         <div className="absolute inset-0 bg-[linear-gradient(0deg,#0f1b2d_20%,rgb(15_27_45/0.4)_70%,transparent)]" />
         <div className="relative px-6 pt-48 pb-12 text-center sm:pt-56 lg:pt-64 lg:pb-16">
           <h2 className="text-[34px] leading-10 text-[#eef2f6] lg:text-[48px] lg:leading-[56px]">
@@ -532,8 +538,7 @@ function Footer() {
   return (
     <footer className="pb-safe mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-[13px] text-muted sm:flex-row sm:px-6">
       <p>
-        <span className="font-display text-[17px] font-semibold text-heading">Hohoho</span> — Тайный Санта для
-        своих
+        <Logo size={22} className="mr-1.5 align-middle" /> — Тайный Санта для своих
       </p>
       <nav aria-label="Ссылки внизу" className="flex gap-5">
         <Link to={paths.signIn} className="hover:text-text">

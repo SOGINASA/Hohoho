@@ -158,7 +158,10 @@ final class AppModel {
         let defaults = UserDefaults.standard
         if defaults.bool(forKey: "resetDemo") { MockStore.shared.reset() }
         guard let who = defaults.string(forKey: "demoUser") else { return false }
-        if !config.useDemo { switchServer(ServerConfig(useDemo: true, serverURL: config.serverURL)) }
+        // -useDemo YES — встроенный демо-сервер, иначе вход идёт на текущий сервер
+        if defaults.bool(forKey: "useDemo") != config.useDemo, defaults.object(forKey: "useDemo") != nil {
+            switchServer(ServerConfig(useDemo: defaults.bool(forKey: "useDemo"), serverURL: config.serverURL))
+        }
         do {
             try await signIn(email: "\(who)@demo.kz", password: "demo1234")
             if let tab = defaults.string(forKey: "openTab").flatMap(MainTab.init(rawValue:)) { self.tab = tab }

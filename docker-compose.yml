@@ -86,7 +86,7 @@ services:
       context: ./frontend
       args:
         VITE_FEATURE_GIFT_ASSISTANT: ${VITE_FEATURE_GIFT_ASSISTANT:-false}
-        VITE_DEMO_ACCOUNTS: ${VITE_DEMO_ACCOUNTS:-false}
+        VITE_DEMO_ACCOUNTS: ${VITE_DEMO_ACCOUNTS:-true}
     ports:
       - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8080}:80"
     depends_on:

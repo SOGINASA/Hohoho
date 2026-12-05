@@ -7,7 +7,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . ./
 ARG VITE_FEATURE_GIFT_ASSISTANT=false
-ARG VITE_DEMO_ACCOUNTS=false
+ARG VITE_DEMO_ACCOUNTS=true
 ENV VITE_API_BASE_URL=/api \
     VITE_USE_MOCKS=false \
     VITE_FEATURE_GIFT_ASSISTANT=$VITE_FEATURE_GIFT_ASSISTANT \

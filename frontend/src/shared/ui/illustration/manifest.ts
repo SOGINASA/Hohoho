@@ -26,6 +26,9 @@ export const illustrations = {
     note: 'Стол: шапка с бумажками, мандарины, подстаканник',
   },
   hat: { id: 'A02', file: 'ill-draw-hat', ratio: '1 / 1', note: 'Шапка с бумажками (прозрачный фон)' },
+  hatBase: { id: 'A02', file: 'ill-draw-hat-base', ratio: '1 / 1', note: 'Шапка без верхней бумажки' },
+  hatNote: { id: 'A02', file: 'ill-draw-note', ratio: '1 / 1', note: 'Сложенная бумажка' },
+  hatShadow: { id: 'A02', file: 'ill-draw-shadow', ratio: '1 / 1', note: 'Мягкая тень под шапкой' },
   seal: { id: 'A05', file: 'ill-wax-seal-blank', ratio: '1 / 1', note: 'Сургучная печать' },
   emptyGroups: {
     id: 'A06-1',
@@ -48,8 +51,9 @@ export const illustrations = {
     ratio: '1 / 1',
     note: 'Гирлянда с перегоревшей лампочкой',
   },
-  giftOpen: { id: 'A07', file: 'ill-gift-open', ratio: '1 / 1', note: 'Открытая коробка' },
-  nightBranch: { id: 'A13', file: 'ill-night-branch', ratio: '16 / 9', note: 'Ночная ветка с гирляндой' },
+  giftOpen: { id: 'A07', file: 'ill-gift-received', ratio: '1 / 1', note: 'Открытая коробка' },
+  nightPortrait: { id: 'A13', file: 'ill-night-mobile', ratio: '4 / 5', note: 'Окно и ветка с игрушками ночью' },
+  nightWide: { id: 'A13', file: 'ill-night-desktop', ratio: '16 / 9', note: 'Окно и ветка с игрушками ночью' },
 } as const satisfies Record<string, IllustrationSpec>;
 
 export type IllustrationName = keyof typeof illustrations;

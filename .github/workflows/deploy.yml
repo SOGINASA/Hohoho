@@ -86,7 +86,7 @@ jobs:
           tags: ${{ steps.names.outputs.frontend }}
           build-args: |
             VITE_FEATURE_GIFT_ASSISTANT=${{ vars.VITE_FEATURE_GIFT_ASSISTANT || 'false' }}
-            VITE_DEMO_ACCOUNTS=${{ vars.VITE_DEMO_ACCOUNTS || 'false' }}
+            VITE_DEMO_ACCOUNTS=${{ vars.VITE_DEMO_ACCOUNTS || 'true' }}
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,scope=frontend,mode=max
 

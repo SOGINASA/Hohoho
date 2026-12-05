@@ -5,6 +5,7 @@ import { cn } from '@/shared/lib/classnames';
 import { paths } from '@/shared/routes';
 import { Avatar } from '@/shared/ui/avatar';
 import { Icon } from '@/shared/ui/icon';
+import { Logo } from '@/shared/ui/logo';
 import { Skeleton } from '@/shared/ui/skeleton';
 
 /** Левая колонка на десктопе: группы, создание, вступление по коду, профиль */
@@ -21,8 +22,8 @@ export function DesktopNavigation() {
 
   return (
     <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col gap-6 border-r border-line px-4 py-6 lg:flex">
-      <Link to={paths.groups} className="px-3 font-display text-2xl font-semibold text-heading">
-        Hohoho
+      <Link to={paths.groups} className="px-3" aria-label="Hohoho — мои группы">
+        <Logo size={34} />
       </Link>
       <nav aria-label="Группы" className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
         <NavLink to={paths.groups} end className={linkClass}>
