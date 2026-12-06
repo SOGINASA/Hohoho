@@ -29,11 +29,11 @@ export function List({
 
 type Tint = 'accent' | 'pine' | 'cranberry' | 'foil' | 'night' | 'muted';
 const tints: Record<Tint, string> = {
-  accent: 'bg-accent text-on-accent',
+  accent: 'bg-accent-fill text-on-accent',
   pine: 'bg-pine text-paper',
   cranberry: 'bg-cranberry text-white',
   foil: 'bg-foil text-pine',
-  night: 'bg-[#2c3e5c] text-white',
+  night: 'bg-[#2c5a44] text-white',
   muted: 'bg-fill-strong text-text',
 };
 

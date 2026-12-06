@@ -22,6 +22,7 @@
   --color-line: var(--border);
   --color-control: var(--border-control);
   --color-accent: var(--accent);
+  --color-accent-fill: var(--accent-fill);
   --color-on-accent: var(--on-accent);
   --color-decor: var(--decor);
   --color-success: var(--success);
@@ -142,7 +143,7 @@
     font-size: 16px;
   }
   ::selection {
-    background: color-mix(in srgb, var(--mandarin) 30%, transparent);
+    background: color-mix(in srgb, var(--accent-base) 30%, transparent);
   }
 }
 
@@ -328,7 +329,7 @@
   transition: none;
 }
 .sheet::backdrop {
-  background: rgb(15 27 45 / 0.34);
+  background: color-mix(in srgb, var(--night) 34%, transparent);
   backdrop-filter: blur(3px);
   opacity: 0;
   transition: opacity 320ms ease;

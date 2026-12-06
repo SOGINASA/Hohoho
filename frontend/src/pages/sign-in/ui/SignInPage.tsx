@@ -41,9 +41,6 @@ export function SignInPage() {
         <h1 className="text-[28px] leading-[34px] lg:text-[36px] lg:leading-[44px]">
           {t('Тайный Санта без бумажек и спойлеров')}
         </h1>
-        <p className="mt-3 text-muted">
-          {t('Создай группу, позови своих. В назначенный день каждый узнает, кому дарит, и больше никто.')}
-        </p>
       </div>
       <SignInForm onSuccess={done} />
       <p className="text-muted">

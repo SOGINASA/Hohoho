@@ -28,7 +28,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="min-h-12 self-start rounded-[12px] bg-accent px-5 text-on-accent"
+          className="min-h-12 self-start rounded-[12px] bg-accent-fill px-5 text-on-accent"
         >
           {translate('Обновить')}
         </button>

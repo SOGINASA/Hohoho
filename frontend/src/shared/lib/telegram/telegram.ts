@@ -1,3 +1,4 @@
+import { getThemeMode } from '@/shared/lib/theme';
 /**
  * Telegram Mini App. SDK грузим только при запуске из Telegram (в адресе есть tgWebAppData),
  * в обычном браузере ни одного лишнего запроса.
@@ -57,7 +58,10 @@ export function loadTelegramSdk(timeoutMs = 5000): Promise<TelegramWebApp | null
 /** Тема Telegram → наша data-theme; шапка и фон окна Telegram — в цвет страницы */
 export function applyTelegramTheme(app: TelegramWebApp) {
   const apply = () => {
-    document.documentElement.dataset.theme = app.colorScheme === 'dark' ? 'night' : 'light';
+    // Если тему выбрали вручную в Hohoho — она главнее темы Telegram
+    if (getThemeMode() === 'system') {
+      document.documentElement.dataset.theme = app.colorScheme === 'dark' ? 'night' : 'light';
+    }
     const surface = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim();
     if (surface) {
       app.setHeaderColor?.(surface);

@@ -9,7 +9,7 @@ const sizes: Record<Size, string> = {
   xl: 'size-24 text-3xl',
 };
 
-const fallbackColors = ['#1F3D2B', '#A8233A', '#B84A12', '#2F6B47', '#8A6414', '#17263C'];
+const fallbackColors = ['#1F3D2B', '#A8233A', '#B84A12', '#2F6B47', '#8A6414', '#183629'];
 const hash = (value: string) => [...value].reduce((acc, char) => (acc * 31 + char.charCodeAt(0)) >>> 0, 7);
 
 interface Props {

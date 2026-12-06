@@ -12,6 +12,7 @@ import { Icon, type IconName } from '@/shared/ui/icon';
 import { Illustration, mittenSpec } from '@/shared/ui/illustration';
 import { Logo, LogoMark } from '@/shared/ui/logo';
 import { LanguageSwitcher } from '@/shared/ui/language-switcher';
+import { ThemeToggle } from '@/shared/ui/theme-switcher';
 import { useReveal } from '../lib/use-reveal';
 import { PhoneMock } from './PhoneMock';
 
@@ -86,6 +87,7 @@ function TopBar({ signedIn }: { signedIn: boolean }) {
           </a>
         </nav>
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <ThemeToggle className="size-9" />
           <LanguageSwitcher compact />
           {signedIn ? (
             <ButtonLink to={paths.groups} size="sm">
@@ -328,7 +330,7 @@ function Tile({
         'flex flex-col overflow-hidden rounded-[28px] p-6 shadow-card lg:p-7',
         tone === 'raised' && 'bg-raised',
         tone === 'pine' && 'bg-pine text-paper [&_h3]:text-paper',
-        tone === 'night' && 'bg-[#0f1b2d] text-[#eef2f6] [&_h3]:text-[#eef2f6]',
+        tone === 'night' && 'bg-[#0f231a] text-[#f4efe4] [&_h3]:text-[#f4efe4]',
         className,
       )}
     >
@@ -531,7 +533,7 @@ function FinalCta({ signedIn }: { signedIn: boolean }) {
   const t = useTranslation();
   return (
     <section className="px-4 pb-6 sm:px-6">
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-[#0f1b2d] text-[#eef2f6]">
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-[#0f231a] text-[#f4efe4]">
         <Illustration
           name="nightPortrait"
           className="absolute inset-0 h-full object-cover object-top opacity-90 sm:hidden"
@@ -540,25 +542,25 @@ function FinalCta({ signedIn }: { signedIn: boolean }) {
           name="nightWide"
           className="absolute inset-0 hidden h-full object-cover object-[100%_0%] opacity-90 sm:block"
         />
-        <div className="absolute inset-0 bg-[linear-gradient(0deg,#0f1b2d_20%,rgb(15_27_45/0.4)_70%,transparent)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(0deg,#0f231a_20%,rgb(15_35_26/0.4)_70%,transparent)]" />
         <div className="relative px-6 pt-48 pb-12 text-center sm:pt-56 lg:pt-64 lg:pb-16">
-          <h2 className="text-[34px] leading-10 text-[#eef2f6] lg:text-[48px] lg:leading-[56px]">
+          <h2 className="text-[34px] leading-10 text-[#f4efe4] lg:text-[48px] lg:leading-[56px]">
             {t('Шапка уже ждёт бумажки')}
           </h2>
-          <p className="mx-auto mt-3 max-w-md text-[17px] leading-[26px] text-[#a9b6c6]">
+          <p className="mx-auto mt-3 max-w-md text-[17px] leading-[26px] text-[#a9c2b2]">
             {t('Группа собирается за пару минут. Остальное Hohoho сделает сам — и никому не проболтается.')}
           </p>
           <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
             <ButtonLink
               to={signedIn ? paths.newGroup : paths.signUp}
-              className="bg-[#e8742a]! text-[#0f1b2d]! sm:min-w-52"
+              className="bg-[#d13a48]! text-white! sm:min-w-52"
             >
               {t('Создать группу')}
             </ButtonLink>
             <ButtonLink
               to={paths.join()}
               variant="secondary"
-              className="bg-white/12! text-[#eef2f6]! hover:bg-white/20! sm:min-w-44"
+              className="bg-white/12! text-[#f4efe4]! hover:bg-white/20! sm:min-w-44"
             >
               {t('У меня есть код')}
             </ButtonLink>
@@ -603,7 +605,7 @@ export function LandingPage() {
     <div className="min-h-dvh">
       <a
         href="#how"
-        className="sr-only z-50 rounded-full bg-accent px-4 py-2 text-on-accent focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-50 rounded-full bg-accent-fill px-4 py-2 text-on-accent focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         {t('К содержанию')}
       </a>

@@ -30,7 +30,7 @@ export function GroupDateFields({ drawDate, exchangeDate, errors, onChange, draw
           onChange={(event) => onChange({ drawDate: event.target.value })}
         />
       </FormField>
-      <FormField label={t('Вручение')} hint={t('День, когда дарим')} error={errors.exchangeDate}>
+      <FormField label={t('Вручение')} error={errors.exchangeDate}>
         <Input
           type="date"
           value={exchangeDate}

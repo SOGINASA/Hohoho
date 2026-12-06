@@ -50,11 +50,7 @@ export function CreateGroupForm({ onCreated }: { onCreated: (group: Group) => vo
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-6">
-      <FormField
-        label={t('Название')}
-        hint={t('Например: «Офис, 3 этаж», «Группа ВТ-2301», «Семья Ахметовых»')}
-        error={errors.name}
-      >
+      <FormField label={t('Название')} error={errors.name}>
         <Input
           value={values.name}
           maxLength={60}

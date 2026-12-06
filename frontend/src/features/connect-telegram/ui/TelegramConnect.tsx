@@ -59,7 +59,7 @@ export function TelegramConnect({ connected }: { connected: boolean }) {
             href={link.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 font-semibold text-on-accent"
+            className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-accent-fill px-5 font-semibold text-on-accent"
           >
             <Icon name="send" size={18} /> {t('Открыть бота')}
           </a>

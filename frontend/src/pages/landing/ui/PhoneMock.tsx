@@ -38,7 +38,7 @@ export function PhoneMock({ className }: { className?: string }) {
                 {t('Бюджет')} <b>{t('до 10 000 ₸')}</b>
                 {t(', вручение 14 декабря')}
               </p>
-              <span className="mt-2.5 flex h-9 items-center justify-center gap-1.5 rounded-full bg-accent text-[13px] font-semibold text-on-accent">
+              <span className="mt-2.5 flex h-9 items-center justify-center gap-1.5 rounded-full bg-accent-fill text-[13px] font-semibold text-on-accent">
                 <Icon name="gift" size={16} /> {t('Отметить купленным')}
               </span>
               <span className="mt-1.5 flex h-9 items-center justify-center gap-1.5 rounded-full bg-fill text-[13px] font-semibold text-accent">

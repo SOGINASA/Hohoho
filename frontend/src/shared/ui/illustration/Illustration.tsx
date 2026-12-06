@@ -18,6 +18,8 @@ export function Illustration({ name, spec: specProp, className, alt = '', eager 
   const found = findIllustration(spec.file);
   // cn не сливает конфликтующие классы: если ширину задали снаружи, свою w-full не ставим
   const width = /(^|\s)([\w-]+:)*w-/.test(className ?? '') ? '' : 'w-full';
+  // Так же с высотой: заданная снаружи h-… не должна проигрывать h-auto
+  const height = /(^|\s)([\w-]+:)*h-/.test(className ?? '') ? '' : 'h-auto';
 
   if (found) {
     return (
@@ -29,7 +31,7 @@ export function Illustration({ name, spec: specProp, className, alt = '', eager 
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
         style={{ aspectRatio: spec.ratio }}
-        className={cn('block h-auto object-contain select-none', width, className)}
+        className={cn('block object-contain select-none', height, width, className)}
         draggable={false}
       />
     );

@@ -19,7 +19,7 @@ export function MessageBubble({ message, onRetry }: Props) {
         className={cn(
           'max-w-[82%] px-4 pt-2 pb-1.5 shadow-paper motion-safe:animate-[rise_200ms_var(--ease-out)]',
           mine
-            ? 'rounded-[var(--radius-bubble)] rounded-br-[4px] bg-[color-mix(in_srgb,var(--mandarin)_14%,var(--surface-raised))]'
+            ? 'rounded-[var(--radius-bubble)] rounded-br-[4px] bg-[color-mix(in_srgb,var(--accent-base)_14%,var(--surface-raised))]'
             : 'rounded-[var(--radius-bubble)] rounded-bl-[4px] bg-raised',
         )}
       >

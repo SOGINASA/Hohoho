@@ -48,7 +48,7 @@ export function NotificationItem({ item, onOpen }: { item: AppNotification; onOp
         </span>
       </span>
       {item.unread && (
-        <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-accent" aria-label={t('новое')} />
+        <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-accent-fill" aria-label={t('новое')} />
       )}
     </>
   );

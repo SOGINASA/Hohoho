@@ -10,6 +10,7 @@ import { usePreferences } from '@/shared/lib/preferences';
 import { Avatar } from '@/shared/ui/avatar';
 import { List, ListItem } from '@/shared/ui/list';
 import { LanguageSwitcher } from '@/shared/ui/language-switcher';
+import { ThemeSwitcher } from '@/shared/ui/theme-switcher';
 import { PageContainer, PageHeader } from '@/shared/ui/page';
 import { Switch } from '@/shared/ui/switch';
 
@@ -18,10 +19,7 @@ function SnowToggle() {
   const snow = usePreferences((state) => state.snow);
   const setSnow = usePreferences((state) => state.setSnow);
   return (
-    <List
-      header={t('На этом устройстве')}
-      footer={t('Включил — идёт снег, выключил — не идёт. Только у тебя.')}
-    >
+    <List header={t('На этом устройстве')}>
       <ListItem
         icon="snowflake"
         tint="night"
@@ -57,16 +55,18 @@ export function ProfilePage() {
         <AvatarPicker name={user.displayName} current={user.avatarOrnament} photoUrl={user.avatarUrl} />
         <NotificationSettings current={user.notificationChannel} telegramConnected={user.telegramConnected} />
         <TelegramConnect connected={user.telegramConnected} />
+        <List header={t('Тема оформления')}>
+          <li className="px-4 py-3">
+            <ThemeSwitcher />
+          </li>
+        </List>
         <SnowToggle />
-        <List header={t('Язык интерфейса')} footer={t('Выбор сохранится на этом устройстве.')}>
+        <List header={t('Язык интерфейса')}>
           <li className="px-4 py-3">
             <LanguageSwitcher />
           </li>
         </List>
-        <List
-          header={t('Аккаунт')}
-          footer={t('Храним только имя, почту и аватар. Телефон и адрес не спрашиваем.')}
-        >
+        <List header={t('Аккаунт')}>
           <SignOutButton asRow />
           <DeleteAccountDialog asRow />
         </List>

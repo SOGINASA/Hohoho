@@ -22,7 +22,6 @@ export function CreateGroupPage() {
       onClose={() => setOpen(false)}
       onClosed={() => navigate(next.current, { replace: true })}
       title={t('Новая группа')}
-      description={t('Ты организатор и тоже участвуешь. Чужие пары не увидишь — как и все.')}
     >
       <CreateGroupForm
         onCreated={(group) => {

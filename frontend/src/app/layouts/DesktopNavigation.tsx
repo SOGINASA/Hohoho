@@ -8,6 +8,7 @@ import { Avatar } from '@/shared/ui/avatar';
 import { Icon } from '@/shared/ui/icon';
 import { Logo } from '@/shared/ui/logo';
 import { LanguageSwitcher } from '@/shared/ui/language-switcher';
+import { ThemeToggle } from '@/shared/ui/theme-switcher';
 import { Skeleton } from '@/shared/ui/skeleton';
 
 /** Левая колонка на десктопе: группы, создание, вступление по коду, профиль */
@@ -56,8 +57,9 @@ export function DesktopNavigation() {
           <Icon name="tag" /> {t('Вступить по коду')}
         </NavLink>
       </nav>
-      <div className="px-3">
+      <div className="flex items-center gap-2 px-3">
         <LanguageSwitcher />
+        <ThemeToggle className="size-11" />
       </div>
       {user && (
         <NavLink to={paths.profile} className={linkClass}>

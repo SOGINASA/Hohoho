@@ -121,10 +121,7 @@ export function JoinGroupPage() {
 
   return (
     <PageContainer className="max-w-xl">
-      <PageHeader
-        title={code ? t('Тебя зовут') : t('Вступить по коду')}
-        description={code ? undefined : t('Код из шести символов присылает организатор.')}
-      />
+      <PageHeader title={code ? t('Тебя зовут') : t('Вступить по коду')} />
       {code ? (
         <InvitationPreview code={code} />
       ) : (

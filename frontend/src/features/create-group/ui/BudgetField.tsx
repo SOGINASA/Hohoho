@@ -21,11 +21,7 @@ export function BudgetField({ budget, currency, error, onChange }: Props) {
   const numeric = Number(budget.replace(/\s/g, ''));
   return (
     <div className="flex flex-col gap-3">
-      <FormField
-        label={t('Бюджет на подарок')}
-        error={error}
-        hint={t('Верхняя граница: дешевле можно, дороже — нечестно')}
-      >
+      <FormField label={t('Бюджет на подарок')} error={error}>
         <div className="flex gap-2">
           <Input
             inputMode="numeric"

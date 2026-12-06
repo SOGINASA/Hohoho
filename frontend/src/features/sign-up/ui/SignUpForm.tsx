@@ -22,7 +22,7 @@ export function SignUpForm({ onSuccess }: { onSuccess: () => void }) {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <FormField label={t('Имя')} hint={t('Так тебя увидят в группе')} error={errors.fullName}>
+      <FormField label={t('Имя')} error={errors.fullName}>
         <Input
           autoComplete="given-name"
           value={values.fullName}
@@ -31,11 +31,7 @@ export function SignUpForm({ onSuccess }: { onSuccess: () => void }) {
           placeholder={t('Айгерим')}
         />
       </FormField>
-      <FormField
-        label={t('Почта')}
-        hint={t('Сюда придут напоминания о жеребьёвке и вручении')}
-        error={errors.email}
-      >
+      <FormField label={t('Почта')} error={errors.email}>
         <Input
           type="email"
           autoComplete="email"

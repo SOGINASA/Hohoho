@@ -36,7 +36,7 @@ export function NotificationCenter() {
         {unread > 0 && (
           <span
             aria-hidden
-            className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] leading-none font-semibold text-on-accent tabular ring-2 ring-surface"
+            className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent-fill px-1 text-[11px] leading-none font-semibold text-on-accent tabular ring-2 ring-surface"
           >
             {unread > 9 ? '9+' : unread}
           </span>

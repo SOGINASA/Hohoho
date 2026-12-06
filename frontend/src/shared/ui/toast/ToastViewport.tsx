@@ -85,7 +85,7 @@ function ToastItem({ item }: { item: Toast }) {
             item.action?.onClick();
             dismiss(item.id);
           }}
-          className="press shrink-0 rounded-full bg-accent px-3.5 py-1.5 text-[15px] font-semibold text-on-accent"
+          className="press shrink-0 rounded-full bg-accent-fill px-3.5 py-1.5 text-[15px] font-semibold text-on-accent"
         >
           {item.action.label}
         </button>

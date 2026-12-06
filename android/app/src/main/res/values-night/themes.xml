@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="surface">#0F1B2D</color>
-    <color name="text">#EEF2F6</color>
-    <color name="muted">#A9B6C6</color>
+    <color name="surface">#0F231A</color>
+    <color name="text">#F4EFE4</color>
+    <color name="muted">#A9C2B2</color>
     <color name="brand_pine">#1F3D2B</color>
-    <color name="accent">#E8742A</color>
+    <color name="accent">#F06B73</color>
 
     <style name="Theme.Hohoho" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/surface</item>

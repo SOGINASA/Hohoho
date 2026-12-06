@@ -61,7 +61,7 @@ export function MessageComposer({
       <button
         type="submit"
         disabled={!text.trim()}
-        className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-on-accent transition-[transform,opacity] duration-100 active:scale-95 disabled:opacity-40"
+        className="grid size-12 shrink-0 place-items-center rounded-full bg-accent-fill text-on-accent transition-[transform,opacity] duration-100 active:scale-95 disabled:opacity-40"
       >
         <Icon name="send" size={22} label={t('Отправить')} />
       </button>
