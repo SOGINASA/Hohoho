@@ -40,7 +40,7 @@
 
 ## Что это
 
-<img src="docs/readme/illustration-idea.png" width="320" align="right" alt="Санта за морозным окном">
+<p align="center"><img src="docs/readme/illustration-idea.png" width="420" alt="Санта за морозным окном"></p>
 
 Hohoho помогает провести Тайного Санту без бумажек в шапке. Организатор создаёт группу и зовёт участников кодом из шести символов. Каждый заполняет вишлист. В назначенный день сервис сам проводит жеребьёвку с учётом исключений: например, «супруги не дарят друг другу».
 
@@ -51,14 +51,16 @@ Hohoho помогает провести Тайного Санту без бум
 ## Как это работает
 
 ```mermaid
-flowchart LR
-  A[Создать группу] --> B[Позвать по коду]
-  B --> C[Заполнить вишлисты]
-  C --> D[Жеребьёвка]
-  D --> E[Анонимный чат<br/>с получателем]
-  E --> F[Купить и вручить]
-  F --> G[Раскрытие пар]
-  G --> H[Спасибо Санте]
+flowchart TB
+  subgraph prep [Подготовка]
+    direction LR
+    A[Создать группу] --> B[Позвать по коду] --> C[Заполнить вишлисты] --> D[Жеребьёвка]
+  end
+  subgraph swap [Обмен]
+    direction LR
+    E[Анонимный чат<br/>с получателем] --> F[Купить и вручить] --> G[Раскрытие пар] --> H[Спасибо Санте]
+  end
+  prep --> swap
 ```
 
 <!-- IMG: screens — 4–6 скриншотов пути участника в ряд -->
@@ -124,31 +126,34 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-  subgraph Клиенты
-    WEB[Веб / PWA<br/>React + service worker]
+  subgraph clients [Клиенты]
+    direction LR
+    WEB[Веб / PWA<br/>React]
+    AND[Android<br/>WebView]
     IOS[iOS<br/>SwiftUI]
-    AND[Android<br/>Kotlin WebView]
     TG[Telegram-бот]
   end
 
-  PROXY[nginx сервера или Caddy<br/>HTTPS]
-  FRONT[frontend<br/>nginx + собранный React]
+  PROXY[nginx или Caddy · HTTPS]
+  FRONT[frontend<br/>nginx + React]
   API[backend<br/>Flask API]
-  DB[(PostgreSQL 16)]
   W[worker<br/>уведомления, автожеребьёвка, бот]
   ML[ml<br/>помощник подарка]
-  OUT[Web Push · APNs · Telegram · почта]
+  DB[(PostgreSQL 16)]
   SHOPS[Страницы товаров]
+  OUT[Web Push · APNs · почта]
 
-  WEB & AND --> PROXY
+  WEB --> PROXY
+  AND --> PROXY
   IOS --> PROXY
-  PROXY --> FRONT -->|/api| API
   TG <--> W
+  PROXY --> FRONT
+  FRONT -->|/api| API
+  API -.->|превью ссылки| SHOPS
+  API --> ML
   API --> DB
   W --> DB
   W --> OUT
-  API --> ML
-  API -.->|превью ссылки| SHOPS
 ```
 
 - **frontend.** React-приложение, раздаётся nginx'ом и проксирует `/api` на бэкенд. Его же открывают Android-приложение (WebView) и Telegram Mini App.
@@ -180,21 +185,26 @@ erDiagram
   Membership ||--o{ WishlistItem : "вишлист"
   Group ||--o{ Exclusion : "исключения"
   Group ||--o{ Pair : "пары"
-  User ||--o{ Pair : "дарит / получает"
   Pair ||--o{ Message : "чат"
-  User ||--o{ Notification : "события"
-  User ||--o| NotificationRead : "прочитано до"
-  User ||--o{ PushSubscription : "устройства"
-  User ||--o{ Media : "фото"
-  User ||--o| TelegramLinkToken : "привязка"
-  User ||--o{ BotSession : "сессии бота"
 ```
 
-- **Pair** — результат жеребьёвки и самая секретная таблица. Пара `(группа, даритель)` и пара `(группа, получатель)` уникальны, дарить себе запрещено ограничением в базе. Здесь же статус подарка (`pending → purchased → received`) и спасибо.
+На схеме только ядро обмена. Остальные таблицы привязаны к **User**: `Notification`, `NotificationRead`, `PushSubscription`, `Media`, `TelegramLinkToken`, `BotSession`.
+
+- **Pair** — результат жеребьёвки и самая секретная таблица. Ссылается на дарителя и получателя (оба — `User`). Пара `(группа, даритель)` и пара `(группа, получатель)` уникальны, дарить себе запрещено ограничением в базе. Здесь же статус подарка (`pending → purchased → received`) и спасибо.
 - **Notification** хранит событие для центра уведомлений; поле `send_after` задаёт, когда его можно показать и отправить.
 - **AppSetting** — служебные значения, например автоматически созданные ключи VAPID.
 
 ## Ключевые процессы
+
+<table align="center">
+  <tr>
+    <td align="center"><a href="#жеребьёвка"><img src="docs/readme/illustration-draw.png" width="130" alt="Жеребьёвка"></a><br/>Жеребьёвка</td>
+    <td align="center"><a href="#анонимный-чат"><img src="docs/readme/illustration-chat.png" width="130" alt="Анонимный чат"></a><br/>Анонимный чат</td>
+    <td align="center"><a href="#уведомления"><img src="docs/readme/illustration-notifications.png" width="130" alt="Уведомления"></a><br/>Уведомления</td>
+    <td align="center"><a href="#превью-ссылки-на-товар"><img src="docs/readme/illustration-wishlist.png" width="130" alt="Вишлист"></a><br/>Превью ссылки</td>
+    <td align="center"><a href="#помощник-подарка"><img src="docs/readme/illustration-assistant.png" width="130" alt="Помощник подарка"></a><br/>Помощник подарка</td>
+  </tr>
+</table>
 
 ### Жизненный цикл группы
 
@@ -210,8 +220,6 @@ stateDiagram-v2
 В группе две даты: `draw_at` — когда пройдёт жеребьёвка, `exchange_at` — день вручения. Раскрыть пары можно не раньше дня вручения, отменить раскрытие нельзя. Участники голосуют за раскрытие, решение принимает организатор.
 
 ### Жеребьёвка
-
-<img src="docs/readme/illustration-draw.png" width="220" align="right" alt="Жеребьёвка">
 
 ```mermaid
 sequenceDiagram
@@ -236,8 +244,6 @@ sequenceDiagram
 
 ### Анонимный чат
 
-<img src="docs/readme/illustration-chat.png" width="220" align="right" alt="Анонимный чат">
-
 ```mermaid
 sequenceDiagram
   actor S as Санта
@@ -257,23 +263,18 @@ sequenceDiagram
 
 ### Уведомления
 
-<img src="docs/readme/illustration-notifications.png" width="220" align="right" alt="Уведомления">
-
 ```mermaid
 flowchart LR
   E[Событие:<br/>жеребьёвка, сообщение,<br/>напоминание, спасибо] --> N[(Notification)]
-  N --> C[Центр уведомлений<br/>GET /api/notifications]
+  N --> C[Центр уведомлений<br/>в приложении]
   N --> W[worker]
-  W -->|канал пользователя| K{Куда}
-  K --> M[Почта]
-  K --> T[Telegram]
-  W --> P{Устройства}
-  P --> WP[Браузер: Web Push, VAPID]
-  P --> AP[iPhone: APNs]
-  AND[Android] -. опрос раз в ~15 мин .-> C
-  IOS[iPhone без APNs] -. фоновая проверка .-> C
+  W --> M[Почта]
+  W --> T[Telegram]
+  W --> WP[Web Push<br/>браузер]
+  W --> AP[APNs<br/>iPhone]
 ```
 
+- Центр уведомлений отдаёт `GET /api/notifications`. Android опрашивает его раз в ~15 минут, iPhone без APNs — фоновой проверкой.
 - Разрешение на уведомления спрашивается только по нажатию кнопки, без всплывающего запроса при входе.
 - Ночью (`NOTIFY_QUIET_HOURS`, по умолчанию 23–9) уведомления копятся до утра. В центре событие видно сразу.
 - В тексте уведомлений нет ни имён, ни содержания сообщений.
@@ -281,35 +282,29 @@ flowchart LR
 
 ### Превью ссылки на товар
 
-<img src="docs/readme/illustration-wishlist.png" width="220" align="right" alt="Вишлист">
-
 ```mermaid
 flowchart TD
   U[Ссылка из вишлиста] --> H{Магазин}
   H -->|Ozon| O[Название из адреса товара,<br/>страницу не загружаем]
-  H -->|Wildberries| WB[Сообщение: впиши название сам,<br/>ссылка сохранится]
-  H -->|Kaspi и остальные| F[Загрузка страницы:<br/>браузерный User-Agent,<br/>LINK_PREVIEW_PROXY]
-  F --> S[Защита от SSRF:<br/>только внешние адреса]
-  S --> P[JSON-LD, OpenGraph]
-  P --> R[Название, цена, валюта, картинка]
-  F -->|отказ| M[Понятное сообщение<br/>для конкретного магазина]
+  H -->|Wildberries| WB[Просим вписать название,<br/>ссылка сохранится]
+  H -->|Kaspi и остальные| F[Загрузка страницы<br/>только внешние адреса,<br/>LINK_PREVIEW_PROXY]
+  F -->|получилось| R[JSON-LD, OpenGraph:<br/>название, цена, картинка]
+  F -->|отказ| M[Понятное сообщение<br/>для этого магазина]
 ```
+
+Страница загружается с браузерным User-Agent. Защита от SSRF пропускает только внешние адреса.
 
 ### Помощник подарка
 
-<img src="docs/readme/illustration-assistant.png" width="220" align="right" alt="Помощник подарка">
-
 ```mermaid
 flowchart LR
-  G[Подарок:<br/>текст, ссылка или фото] --> E1[Эмбеддинг<br/>e5 / CLIP]
-  WL[Вишлист, интересы,<br/>«что не дарить», бюджет] --> E2[Эмбеддинги]
-  E1 & E2 --> F[16 интерпретируемых<br/>признаков]
-  F --> M[HistGradientBoosting<br/>с монотонными ограничениями]
-  M --> C[Изотоническая<br/>калибровка]
-  C --> R[Вероятность, вердикт,<br/>совпадения, конфликты, причины]
+  G[Подарок:<br/>текст, ссылка или фото] --> F[16 признаков<br/>на эмбеддингах<br/>e5 / CLIP]
+  WL[Вишлист, интересы,<br/>«что не дарить», бюджет] --> F
+  F --> M[HistGradientBoosting<br/>+ изотоническая<br/>калибровка]
+  M --> R[Вероятность, вердикт,<br/>совпадения, причины]
 ```
 
-Модель обучена на синтетическом датасете: 23 категории, 163 товара с ценами в тенге. Монотонность гарантирует, что сходство с «что не дарить» никогда не повышает оценку. Подробности: [ml/README.md](ml/README.md).
+Признаки интерпретируемые: сходство подарка с вишлистом, интересами и списком «что не дарить», совпадение категорий, цена относительно бюджета. В ответе помощник также показывает конфликты. Модель обучена на синтетическом датасете: 23 категории, 163 товара с ценами в тенге. Монотонность гарантирует, что сходство с «что не дарить» никогда не повышает оценку. Подробности: [ml/README.md](ml/README.md).
 
 ## Быстрый старт
 
@@ -384,18 +379,16 @@ npm run dev
 
 ```mermaid
 flowchart LR
-  P[push в main] --> CI[CI/CD<br/>deploy.yml]
-  P --> APPS[Apps<br/>apps.yml]
-  CI --> T[Тесты]
+  P[push в main] --> T[Тесты]
   T --> B[Образы backend,<br/>frontend, ml]
-  B --> G[(GitHub Container<br/>Registry)]
-  G --> S[Сервер по SSH:<br/>копия базы, pull, перезапуск]
-  S -->|не поднялось| RB[Откат на<br/>прошлую версию]
-  APPS --> APK[APK] & IPA[IPA]
-  APK & IPA --> R[(GitHub Releases)]
+  B --> G[(GHCR)]
+  G --> S[Сервер по SSH:<br/>копия базы, pull,<br/>перезапуск]
+  S -.->|не поднялось| RB[Откат]
+  P --> A[Сборка APK и IPA]
+  A --> R[(GitHub Releases)]
 ```
 
-На сервере ничего не собирается и git не нужен. Перед каждым деплоем снимается копия базы, хранятся последние 10. Настройка сервера, HTTPS, секретов и обслуживание: [deploy/README.md](deploy/README.md).
+Верхняя ветка — `deploy.yml`, образы уходят в GitHub Container Registry. Нижняя — `apps.yml`, запускается при изменениях в `android/` или `ios/`. Если сервер не поднялся, он откатывается на прошлую версию. На сервере ничего не собирается и git не нужен. Перед каждым деплоем снимается копия базы, хранятся последние 10. Настройка сервера, HTTPS, секретов и обслуживание: [deploy/README.md](deploy/README.md).
 
 ## Тесты
 
@@ -430,11 +423,11 @@ Hohoho/
 
 ## Известные ограничения
 
-<img src="docs/readme/empty-states.png" width="180" align="right" alt="Снеговик с пустой коробкой">
-
 - **Kaspi** не отдаёт страницы серверам за пределами Казахстана. Чтобы превью работало, нужен сервер в KZ или `LINK_PREVIEW_PROXY` с казахстанским адресом.
 - **Wildberries** закрывает страницы товаров от автоматических запросов. Название вписывается вручную, ссылка сохраняется.
 - **Ozon** тоже закрыт, поэтому название восстанавливается из адреса товара. Цены и картинки нет.
 - **iOS-сборка без подписи.** Для TestFlight и App Store нужен платный аккаунт разработчика.
 - **Android без Firebase:** уведомления приходят с задержкой до ~15 минут, а не мгновенно.
 - **Помощник подарка** требует ~2,5 ГБ памяти на сервере, поэтому по умолчанию выключен.
+
+<p align="center"><img src="docs/readme/empty-states.png" width="200" alt="Снеговик с пустой коробкой"></p>
