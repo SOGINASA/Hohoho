@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useState, type FormEvent } from 'react';
 import { getErrorMessage } from '@/shared/api';
 import { Button } from '@/shared/ui/button';
@@ -7,6 +8,7 @@ import { validateCredentials, type SignInValues } from '../model/sign-in.types';
 import { useSignIn } from '../model/use-sign-in';
 
 export function SignInForm({ onSuccess }: { onSuccess: () => void }) {
+  const t = useTranslation();
   const [values, setValues] = useState<SignInValues>({ email: '', password: '' });
   const [errors, setErrors] = useState<Partial<Record<keyof SignInValues, string>>>({});
   const signIn = useSignIn();
@@ -21,7 +23,7 @@ export function SignInForm({ onSuccess }: { onSuccess: () => void }) {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <FormField label="Почта" error={errors.email}>
+      <FormField label={t('Почта')} error={errors.email}>
         <Input
           type="email"
           autoComplete="email"
@@ -31,7 +33,7 @@ export function SignInForm({ onSuccess }: { onSuccess: () => void }) {
           placeholder="name@mail.kz"
         />
       </FormField>
-      <FormField label="Пароль" error={errors.password}>
+      <FormField label={t('Пароль')} error={errors.password}>
         <Input
           type="password"
           autoComplete="current-password"
@@ -45,7 +47,7 @@ export function SignInForm({ onSuccess }: { onSuccess: () => void }) {
         </p>
       )}
       <Button type="submit" loading={signIn.isPending} block>
-        Войти
+        {t('Войти')}
       </Button>
     </form>
   );

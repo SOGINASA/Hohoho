@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useParams } from 'react-router';
 import type { Conversation } from '@/entities/conversation';
 import { paths } from '@/shared/routes';
@@ -12,10 +13,11 @@ export function ConversationSwitcher({
   groupId: string;
   conversations: Conversation[];
 }) {
+  const t = useTranslation();
   const { conversationId = '' } = useParams();
   return (
     <SegmentedControl
-      label="Переписки"
+      label={t('Переписки')}
       selected={conversationId}
       segments={conversations.map((conversation) => {
         const giver = conversation.myRole === 'giver';
@@ -26,12 +28,12 @@ export function ConversationSwitcher({
             <>
               <Icon name={giver ? 'gift' : 'mitten'} size={17} className="shrink-0" />
               <span className="truncate">
-                {giver ? `Я дарю → ${conversation.counterpartName ?? ''}` : 'Мне дарит Санта'}
+                {giver ? t('Я дарю → {0}', conversation.counterpartName ?? '') : t('Мне дарит Санта')}
               </span>
               {conversation.unreadCount > 0 && (
                 <span className="rounded-full bg-cranberry px-1.5 text-[11px] leading-[18px] font-semibold text-white tabular">
                   {conversation.unreadCount}
-                  <span className="sr-only"> непрочитанных</span>
+                  <span className="sr-only"> {t('непрочитанных')}</span>
                 </span>
               )}
             </>

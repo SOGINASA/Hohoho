@@ -5,3 +5,4 @@ export { useInvitation } from './model/use-invitation';
 export { invitationLink } from './api/create-invitation';
 export { NudgeButton } from './ui/NudgeButton';
 export { CopyInviteCodeButton } from './ui/CopyInviteCodeButton';
+export { InviteQrCode } from './ui/InviteQrCode';

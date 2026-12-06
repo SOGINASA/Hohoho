@@ -1,3 +1,5 @@
+import { getIntlLocale, getLocale, t } from '../i18n';
+
 const DAY = 24 * 60 * 60 * 1000;
 
 /** Время группы по умолчанию: в Казахстане с 2024 года единый UTC+5. */
@@ -18,19 +20,26 @@ export function daysUntil(iso: string, timeZone = DEFAULT_TIMEZONE, now = new Da
 /** «25 декабря, чт» */
 export function formatDate(iso: string, timeZone = DEFAULT_TIMEZONE): string {
   const date = new Date(iso);
-  const dayMonth = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', timeZone }).format(date);
-  const weekday = new Intl.DateTimeFormat('ru-RU', { weekday: 'short', timeZone }).format(date);
+  const dayMonth = new Intl.DateTimeFormat(getIntlLocale(), {
+    day: 'numeric',
+    month: 'long',
+    timeZone,
+  }).format(date);
+  const weekday = new Intl.DateTimeFormat(getIntlLocale(), { weekday: 'short', timeZone }).format(date);
   return `${dayMonth}, ${weekday}`;
 }
 
 /** «сегодня», «завтра», «в субботу» в пределах недели, дальше — «25 декабря, чт» */
 export function formatDateHuman(iso: string, timeZone = DEFAULT_TIMEZONE, now = new Date()): string {
   const days = daysUntil(iso, timeZone, now);
-  if (days === 0) return 'сегодня';
-  if (days === 1) return 'завтра';
-  if (days === -1) return 'вчера';
+  if (days === 0) return t('сегодня');
+  if (days === 1) return t('завтра');
+  if (days === -1) return t('вчера');
   if (days > 1 && days < 7) {
-    const weekday = new Intl.DateTimeFormat('ru-RU', { weekday: 'long', timeZone }).format(new Date(iso));
+    const weekday = new Intl.DateTimeFormat(getIntlLocale(), { weekday: 'long', timeZone }).format(
+      new Date(iso),
+    );
+    if (getLocale() === 'kk') return `${weekday} күні`;
     const preposition = weekday === 'вторник' ? 'во' : 'в';
     const accusative = weekday.replace(/а$/, 'у'); // среда → среду, пятница → пятницу, суббота → субботу
     return `${preposition} ${accusative}`;
@@ -40,7 +49,7 @@ export function formatDateHuman(iso: string, timeZone = DEFAULT_TIMEZONE, now = 
 
 /** «21:40» */
 export function formatTime(iso: string, timeZone?: string): string {
-  return new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone }).format(
+  return new Intl.DateTimeFormat(getIntlLocale(), { hour: '2-digit', minute: '2-digit', timeZone }).format(
     new Date(iso),
   );
 }

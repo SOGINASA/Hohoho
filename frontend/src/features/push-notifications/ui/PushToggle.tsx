@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { Button } from '@/shared/ui/button';
 import { Icon } from '@/shared/ui/icon';
 import { Switch } from '@/shared/ui/switch';
@@ -12,6 +13,7 @@ const HINTS = {
 
 /** Пуш на этом устройстве. Разрешение спрашиваем только по нажатию. */
 export function PushToggle() {
+  const t = useTranslation();
   const push = usePush();
   if (!push.state) return null;
   const on = push.state === 'on';
@@ -22,22 +24,22 @@ export function PushToggle() {
       <div className="flex items-center gap-3">
         <Icon name="bell" size={20} className="shrink-0 text-muted" />
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-medium text-heading">Уведомления на устройстве</p>
+          <p className="text-[15px] font-medium text-heading">{t('Уведомления на устройстве')}</p>
           {!hint && (
             <p className="text-[13px] text-muted">
-              {on ? 'Включены: жеребьёвка, сообщения, спасибо' : 'Пришлём, даже когда сайт закрыт'}
+              {on ? t('Включены: жеребьёвка, сообщения, спасибо') : t('Пришлём, даже когда сайт закрыт')}
             </p>
           )}
         </div>
         {!hint && (
           <Switch
             checked={on}
-            label="Уведомления на устройстве"
+            label={t('Уведомления на устройстве')}
             onChange={(next) => void (next ? push.enable() : push.disable())}
           />
         )}
       </div>
-      {hint && <p className="text-[13px] leading-[18px] text-muted">{hint}</p>}
+      {hint && <p className="text-[13px] leading-[18px] text-muted">{t(hint)}</p>}
       {on && (
         <Button
           size="sm"
@@ -46,7 +48,7 @@ export function PushToggle() {
           onClick={() => void push.test()}
           className="self-start"
         >
-          Прислать проверочное
+          {t('Прислать проверочное')}
         </Button>
       )}
     </div>

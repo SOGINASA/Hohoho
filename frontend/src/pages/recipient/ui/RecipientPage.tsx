@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useState } from 'react';
 import { celebrate } from '@/shared/lib/celebrate';
 import { useParams } from 'react-router';
@@ -21,6 +22,7 @@ import { Envelope } from './Envelope';
 import { RecipientWishlist } from './RecipientWishlist';
 
 export function RecipientPage() {
+  const t = useTranslation();
   const { groupId = '' } = useParams();
   const viewerId = useViewerId() ?? '';
   const { data: group } = useGroupQuery(groupId);
@@ -29,7 +31,7 @@ export function RecipientPage() {
   const [opened, setOpened] = useState(() => envelopeSeen.get(viewerId, groupId));
   const [justOpened, setJustOpened] = useState(false);
   // В заголовке вкладки имени получателя нет: вкладку видят все, кто рядом
-  useDocumentTitle(['Получатель', group?.name]);
+  useDocumentTitle([t('Получатель'), group?.name]);
 
   if (!group || recipient.isPending) {
     return (
@@ -51,15 +53,15 @@ export function RecipientPage() {
       <PageContainer>
         <EmptyState
           illustration="beforeDraw"
-          title="Бумажки ещё в шапке"
+          title={t('Бумажки ещё в шапке')}
           action={
             <ButtonLink to={paths.wishlist(groupId)} variant="secondary">
-              Пока заполнить свой вишлист
+              {t('Пока заполнить свой вишлист')}
             </ButtonLink>
           }
         >
-          Жеребьёвка {formatDateHuman(group.drawAt, group.timezone)}. После неё здесь появится имя того, кому
-          ты даришь.
+          {t('Жеребьёвка')} {formatDateHuman(group.drawAt, group.timezone)}
+          {t('. После неё здесь появится имя того, кому ты даришь.')}
         </EmptyState>
       </PageContainer>
     );
@@ -88,19 +90,19 @@ export function RecipientPage() {
 
         <div className="flex flex-col gap-3 rounded-[var(--radius-card)] bg-raised p-4 shadow-card">
           <p>
-            Бюджет <b className="font-semibold">{formatBudget(group.budget)}</b>, вручение{' '}
-            {formatDateHuman(group.exchangeAt, group.timezone)}.
+            {t('Бюджет')} <b className="font-semibold">{formatBudget(group.budget)}</b>
+            {t(', вручение')} {formatDateHuman(group.exchangeAt, group.timezone)}.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             {gifts.data && (
               <MarkPurchasedButton groupId={groupId} purchased={gifts.data.outgoing !== 'pending'} />
             )}
             <ButtonLink to={paths.chatWith(groupId, 'recipient')} variant="ghost">
-              <Icon name="mitten" size={20} /> Спросить анонимно
+              <Icon name="mitten" size={20} /> {t('Спросить анонимно')}
             </ButtonLink>
             {featureFlags.giftAssistant && (
               <ButtonLink to={paths.giftAssistant(groupId)} variant="ghost">
-                Проверить идею подарка
+                {t('Проверить идею подарка')}
               </ButtonLink>
             )}
           </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useState } from 'react';
 import { celebrate } from '@/shared/lib/celebrate';
 import { getErrorMessage } from '@/shared/api';
@@ -17,23 +18,28 @@ interface Props {
 
 /** Организатор открывает все пары. Подтверждение обязательно: тайна исчезнет у всех сразу. */
 export function RunRevealDialog({ groupId, votes, memberCount, onDone }: Props) {
+  const t = useTranslation();
   const [open, setOpen] = useState(false);
   const reveal = useRunReveal(groupId);
 
   return (
     <>
       <Button onClick={() => setOpen(true)} className="self-start">
-        <Icon name="eye" size={20} /> Раскрыть пары
+        <Icon name="eye" size={20} /> {t('Раскрыть пары')}
       </Button>
       <Dialog
         open={open}
         onClose={() => !reveal.isPending && setOpen(false)}
-        title="Раскрыть, кто кому дарил?"
-        description={`Все участники увидят пары. Отменить нельзя. «За» — ${votes} из ${plural(memberCount, ['участника', 'участников', 'участников'])}.`}
+        title={t('Раскрыть, кто кому дарил?')}
+        description={t(
+          'Все участники увидят пары. Отменить нельзя. «За» — {0} из {1}.',
+          votes,
+          plural(memberCount, ['участника', 'участников', 'участников']),
+        )}
         footer={
           <>
             <Button variant="secondary" disabled={reveal.isPending} onClick={() => setOpen(false)}>
-              Подождать
+              {t('Подождать')}
             </Button>
             <Button
               loading={reveal.isPending}
@@ -46,12 +52,12 @@ export function RunRevealDialog({ groupId, votes, memberCount, onDone }: Props) 
                   },
                   onError: (error) => {
                     setOpen(false);
-                    toast(getErrorMessage(error, 'Не получилось раскрыть пары'), 'danger');
+                    toast(getErrorMessage(error, t('Не получилось раскрыть пары')), 'danger');
                   },
                 })
               }
             >
-              Раскрыть
+              {t('Раскрыть')}
             </Button>
           </>
         }

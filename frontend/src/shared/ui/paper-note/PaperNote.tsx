@@ -1,3 +1,4 @@
+import { t as translate } from '@/shared/lib/i18n';
 import { cn } from '../../lib/classnames';
 
 interface Props {
@@ -12,7 +13,7 @@ interface Props {
  * Фирменная деталь: бумажка из шапки. Почти острые углы, сгиб посередине,
  * имя почерком Caveat. При раскрытии верхняя половина переворачивается по сгибу.
  */
-export function PaperNote({ name, unfold, caption = 'ты даришь', className }: Props) {
+export function PaperNote({ name, unfold, caption = translate('ты даришь'), className }: Props) {
   return (
     <div
       className={cn('relative mx-auto w-full max-w-xs [perspective:600px]', className)}

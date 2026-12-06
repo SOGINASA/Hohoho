@@ -1,3 +1,4 @@
+import { t as translate } from '@/shared/lib/i18n';
 /**
  * У участника две переписки в группе:
  *  - giver: «Я дарю → Айгерим», я — Санта, вижу имя получателя;
@@ -36,5 +37,5 @@ export const mapConversation = (dto: ConversationDto): Conversation => ({
 
 export const conversationTitle = (conversation: Conversation) =>
   conversation.myRole === 'giver'
-    ? `Я дарю → ${conversation.counterpartName ?? 'получателю'}`
-    : 'Мне дарит Тайный Санта';
+    ? translate('Я дарю → {0}', conversation.counterpartName ?? translate('получателю'))
+    : translate('Мне дарит Тайный Санта');

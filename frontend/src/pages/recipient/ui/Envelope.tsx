@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useState } from 'react';
 import { cn } from '@/shared/lib/classnames';
 import { Button } from '@/shared/ui/button';
@@ -8,6 +9,7 @@ import { findIllustration, illustrations } from '@/shared/ui/illustration';
  * Конверт — CSS, печать — картинка A05 с тиснением варежки поверх. Пока A05 нет — рисуем печать кодом.
  */
 export function Envelope({ onOpen }: { onOpen: () => void }) {
+  const t = useTranslation();
   const [opening, setOpening] = useState(false);
   const seal = findIllustration(illustrations.seal.file);
 
@@ -66,11 +68,11 @@ export function Envelope({ onOpen }: { onOpen: () => void }) {
         </div>
       </div>
       <div className="text-center">
-        <p className="font-display text-xl font-semibold text-heading">Бумажка вытянута</p>
-        <p className="text-muted">Внутри имя того, кому ты даришь. Кроме тебя его не знает никто.</p>
+        <p className="font-display text-xl font-semibold text-heading">{t('Бумажка вытянута')}</p>
+        <p className="text-muted">{t('Внутри имя того, кому ты даришь. Кроме тебя его не знает никто.')}</p>
       </div>
       <Button onClick={open} disabled={opening}>
-        Вскрыть
+        {t('Вскрыть')}
       </Button>
     </div>
   );

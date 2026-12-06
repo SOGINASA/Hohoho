@@ -6,7 +6,7 @@ type Tone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'night';
 
 const tones: Record<Tone, string> = {
   neutral: 'bg-fill text-muted',
-  accent: 'bg-[color-mix(in_srgb,var(--mandarin)_16%,transparent)] text-accent',
+  accent: 'bg-[color-mix(in_srgb,var(--accent-base)_16%,transparent)] text-accent',
   success: 'bg-[color-mix(in_srgb,var(--success)_14%,transparent)] text-success',
   warning: 'bg-[color-mix(in_srgb,var(--warning)_14%,transparent)] text-warning',
   danger: 'bg-[color-mix(in_srgb,var(--danger)_12%,transparent)] text-danger',

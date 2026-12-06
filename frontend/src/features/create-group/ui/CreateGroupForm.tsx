@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useState, type FormEvent } from 'react';
 import { mapGroup, type Group } from '@/entities/group';
 import { getErrorMessage } from '@/shared/api';
@@ -18,6 +19,7 @@ import { GroupDateFields } from './GroupDateFields';
 const inDays = (days: number) => toDateInput(new Date(Date.now() + days * 86_400_000).toISOString());
 
 export function CreateGroupForm({ onCreated }: { onCreated: (group: Group) => void }) {
+  const t = useTranslation();
   const [values, setValues] = useState<GroupFormValues>({
     name: '',
     budget: '10 000',
@@ -48,11 +50,7 @@ export function CreateGroupForm({ onCreated }: { onCreated: (group: Group) => vo
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-6">
-      <FormField
-        label="Название"
-        hint="Например: «Офис, 3 этаж», «Группа ВТ-2301», «Семья Ахметовых»"
-        error={errors.name}
-      >
+      <FormField label={t('Название')} error={errors.name}>
         <Input
           value={values.name}
           maxLength={60}
@@ -74,7 +72,7 @@ export function CreateGroupForm({ onCreated }: { onCreated: (group: Group) => vo
       )}
       <div className="pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <Button type="submit" loading={create.isPending} block>
-          Создать группу
+          {t('Создать группу')}
         </Button>
       </div>
     </form>

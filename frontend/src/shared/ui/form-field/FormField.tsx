@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { createContext, useContext, useId, type ReactNode } from 'react';
 import { cn } from '../../lib/classnames';
 
@@ -24,6 +25,7 @@ interface Props {
 }
 
 export function FormField({ label, hint, error, hideLabel, optional, className, children }: Props) {
+  const t = useTranslation();
   const id = useId();
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
@@ -34,7 +36,7 @@ export function FormField({ label, hint, error, hideLabel, optional, className, 
       <div className={cn('flex flex-col gap-1.5', className)}>
         <label htmlFor={id} className={cn('text-sm font-medium text-text', hideLabel && 'sr-only')}>
           {label}
-          {optional && <span className="ml-1 font-normal text-muted">— по желанию</span>}
+          {optional && <span className="ml-1 font-normal text-muted">{t('— по желанию')}</span>}
         </label>
         {children}
         {hint && !error && (
@@ -48,7 +50,7 @@ export function FormField({ label, hint, error, hideLabel, optional, className, 
             className="text-sm text-danger motion-safe:animate-[rise_220ms_var(--ease-out)]"
             role="alert"
           >
-            {error}
+            {t(error)}
           </p>
         )}
       </div>

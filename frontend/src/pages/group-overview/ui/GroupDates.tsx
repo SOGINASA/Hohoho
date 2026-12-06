@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import type { Group } from '@/entities/group';
 import { daysUntil, formatDate, formatDateHuman } from '@/shared/lib/date';
 import { plural } from '@/shared/lib/plural';
@@ -5,6 +6,7 @@ import { Icon } from '@/shared/ui/icon';
 
 /** Счётчик как листок отрывного календаря: крупная цифра Lora, в день вручения — «Сегодня!» */
 export function GroupDates({ group }: { group: Group }) {
+  const t = useTranslation();
   const days = daysUntil(group.exchangeAt, group.timezone);
   const drawn = group.phase !== 'gathering';
 
@@ -25,13 +27,13 @@ export function GroupDates({ group }: { group: Group }) {
                 {days}
               </span>
               <span className="mt-1 text-xs leading-tight text-muted">
-                {plural(days, ['день', 'дня', 'дней'], false)} до вручения
+                {plural(days, [t('день'), t('дня'), t('дней')], false)} {t('до вручения')}
               </span>
             </>
           ) : days === 0 ? (
-            <span className="font-display text-2xl font-semibold text-accent">Сегодня!</span>
+            <span className="font-display text-2xl font-semibold text-accent">{t('Сегодня!')}</span>
           ) : (
-            <span className="text-sm text-muted">Вручили</span>
+            <span className="text-sm text-muted">{t('Вручили')}</span>
           )}
         </div>
       </div>
@@ -40,9 +42,9 @@ export function GroupDates({ group }: { group: Group }) {
         <div className="flex items-center gap-3 py-2">
           <Icon name="hat" size={20} className="shrink-0 text-muted" />
           <div className="min-w-0">
-            <dt className="text-[13px] leading-4 text-muted">Жеребьёвка</dt>
+            <dt className="text-[13px] leading-4 text-muted">{t('Жеребьёвка')}</dt>
             <dd className="text-[16px] leading-[22px] font-semibold">
-              {drawn ? 'прошла' : formatDateHuman(group.drawAt, group.timezone)}
+              {drawn ? t('прошла') : formatDateHuman(group.drawAt, group.timezone)}
             </dd>
           </div>
         </div>
@@ -50,14 +52,14 @@ export function GroupDates({ group }: { group: Group }) {
         <div className="flex items-center gap-3 py-2">
           <Icon name="calendar" size={20} className="shrink-0 text-muted" />
           <div className="min-w-0">
-            <dt className="text-[13px] leading-4 text-muted">Вручение</dt>
+            <dt className="text-[13px] leading-4 text-muted">{t('Вручение')}</dt>
             <dd className="text-[16px] leading-[22px] font-semibold">
               {formatDate(group.exchangeAt, group.timezone)}
             </dd>
           </div>
         </div>
         {group.timezone !== Intl.DateTimeFormat().resolvedOptions().timeZone && (
-          <p className="ml-8 text-xs text-muted">по времени группы</p>
+          <p className="ml-8 text-xs text-muted">{t('по времени группы')}</p>
         )}
       </dl>
     </div>

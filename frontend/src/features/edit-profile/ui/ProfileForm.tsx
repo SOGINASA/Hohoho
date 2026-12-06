@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useState, type FormEvent } from 'react';
 import { getErrorMessage } from '@/shared/api';
 import { Button } from '@/shared/ui/button';
@@ -5,6 +6,7 @@ import { toast } from '@/shared/ui/toast';
 import { useEditProfile } from '../model/use-edit-profile';
 
 export function ProfileForm({ initialName }: { initialName: string }) {
+  const t = useTranslation();
   const [name, setName] = useState(initialName);
   const [error, setError] = useState<string | null>(null);
   const edit = useEditProfile();
@@ -16,7 +18,7 @@ export function ProfileForm({ initialName }: { initialName: string }) {
     edit.mutate(
       { fullName: name },
       {
-        onSuccess: () => toast('Имя сохранено', 'success'),
+        onSuccess: () => toast(t('Имя сохранено'), 'success'),
         onError: (failure) => setError(getErrorMessage(failure)),
       },
     );
@@ -26,7 +28,7 @@ export function ProfileForm({ initialName }: { initialName: string }) {
   return (
     <form onSubmit={submit} className="flex flex-col">
       <label htmlFor="profile-name" className="mb-1.5 px-4 text-[13px] font-medium text-muted">
-        Имя
+        {t('Имя')}
       </label>
       <div className="flex items-center gap-2 rounded-[var(--radius-card)] bg-raised pr-2 shadow-card">
         <input
@@ -46,14 +48,14 @@ export function ProfileForm({ initialName }: { initialName: string }) {
           className={dirty ? '' : 'pointer-events-none opacity-0'}
           tabIndex={dirty ? 0 : -1}
         >
-          Готово
+          {t('Готово')}
         </Button>
       </div>
       <p
         id="profile-name-hint"
         className={`mt-1.5 px-4 text-[13px] leading-[18px] ${error ? 'text-danger' : 'text-muted'}`}
       >
-        {error ?? 'Его видят участники твоих групп'}
+        {error ?? t('Его видят участники твоих групп')}
       </p>
     </form>
   );

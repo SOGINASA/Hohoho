@@ -1,3 +1,4 @@
+import { t as translate } from '@/shared/lib/i18n';
 import { useCallback, useEffect, useState } from 'react';
 import { getErrorMessage } from '@/shared/api';
 import { tokenMemory, useViewerId } from '@/shared/auth';
@@ -36,7 +37,7 @@ export function usePush() {
       setState(next);
       return next;
     } catch (error) {
-      toast(getErrorMessage(error, 'Не получилось включить уведомления'), 'danger');
+      toast(getErrorMessage(error, translate('Не получилось включить уведомления')), 'danger');
       return null;
     } finally {
       setBusy(false);
@@ -45,8 +46,8 @@ export function usePush() {
 
   const enable = useCallback(async () => {
     const next = await run(() => enablePush(tokenMemory.getRefresh()));
-    if (next === 'on') toast('Уведомления включены', 'success');
-    if (next === 'denied') toast('Уведомления запрещены в настройках браузера', 'danger');
+    if (next === 'on') toast(translate('Уведомления включены'), 'success');
+    if (next === 'denied') toast(translate('Уведомления запрещены в настройках браузера'), 'danger');
   }, [run]);
 
   const disable = useCallback(() => run(disablePush), [run]);
@@ -55,7 +56,11 @@ export function usePush() {
     setBusy(true);
     try {
       const { delivered } = await sendTestPush();
-      toast(delivered ? 'Отправили — проверь уведомления' : 'Устройство не ответило, включи заново');
+      toast(
+        delivered
+          ? translate('Отправили — проверь уведомления')
+          : translate('Устройство не ответило, включи заново'),
+      );
       if (!delivered) setState('off');
     } catch (error) {
       toast(getErrorMessage(error), 'danger');

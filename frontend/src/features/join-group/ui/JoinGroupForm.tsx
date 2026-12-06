@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useState, type FormEvent } from 'react';
 import { getErrorMessage } from '@/shared/api';
 import { Button } from '@/shared/ui/button';
@@ -17,6 +18,7 @@ export function JoinGroupForm({
   pending?: boolean;
   error?: unknown;
 }) {
+  const t = useTranslation();
   const [code, setCode] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
 
@@ -29,7 +31,7 @@ export function JoinGroupForm({
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <FormField label="Код приглашения" error={localError ?? (error ? getErrorMessage(error) : null)}>
+      <FormField label={t('Код приглашения')} error={localError ?? (error ? getErrorMessage(error) : null)}>
         <Input
           value={pretty(code)}
           onChange={(event) => setCode(normalizeCode(event.target.value))}
@@ -43,7 +45,7 @@ export function JoinGroupForm({
         />
       </FormField>
       <Button type="submit" loading={pending} disabled={code.length !== 6} block>
-        Найти группу
+        {t('Найти группу')}
       </Button>
     </form>
   );

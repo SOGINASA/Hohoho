@@ -12,7 +12,7 @@ const base =
   'aria-busy:pointer-events-none';
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-on-accent hover:brightness-110',
+  primary: 'bg-accent-fill text-on-accent hover:brightness-110',
   secondary: 'bg-fill text-accent hover:bg-fill-strong',
   ghost: 'text-accent hover:bg-fill',
   danger:

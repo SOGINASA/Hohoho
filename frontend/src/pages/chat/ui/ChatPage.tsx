@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useEffect } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -23,6 +24,7 @@ import { ConversationSwitcher } from './ConversationSwitcher';
 import { MessageList } from './MessageList';
 
 export function ChatPage() {
+  const t = useTranslation();
   const { groupId = '', conversationId } = useParams();
   const [search] = useSearchParams();
   const viewerId = useViewerId();
@@ -33,7 +35,7 @@ export function ChatPage() {
   const messages = useMessagesQuery(groupId, conversationId);
   const retry = useRetryMessage(groupId, conversationId ?? '');
   const unread = conversations.data?.reduce((sum, item) => sum + item.unreadCount, 0) ?? 0;
-  useDocumentTitle(['Чат', group?.name], unread);
+  useDocumentTitle([t('Чат'), group?.name], unread);
 
   const lastIncoming = messages.data?.messages.filter((message) => !message.mine).at(-1)?.id;
   const active = conversations.data?.find((item) => item.id === conversationId);
@@ -52,9 +54,11 @@ export function ChatPage() {
   if (!drawn) {
     return (
       <PageContainer>
-        <EmptyState illustration="beforeDraw" title="Чат откроется после жеребьёвки">
-          Жеребьёвка {formatDateHuman(group.drawAt, group.timezone)}. Потом можно будет анонимно спросить
-          получателя, что ему подарить, и поболтать со своим Сантой.
+        <EmptyState illustration="beforeDraw" title={t('Чат откроется после жеребьёвки')}>
+          {t('Жеребьёвка')} {formatDateHuman(group.drawAt, group.timezone)}
+          {t(
+            '. Потом можно будет анонимно спросить получателя, что ему подарить, и поболтать со своим Сантой.',
+          )}
         </EmptyState>
       </PageContainer>
     );
@@ -105,7 +109,7 @@ export function ChatPage() {
       <MessageComposer
         groupId={groupId}
         conversationId={active.id}
-        placeholder={active.myRole === 'giver' ? `Написать анонимно` : 'Ответить Санте'}
+        placeholder={active.myRole === 'giver' ? t('Написать анонимно') : t('Ответить Санте')}
       />
     </div>
   );

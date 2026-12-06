@@ -1,6 +1,7 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { Outlet, useParams } from 'react-router';
 import { useMyConversationsQuery } from '@/entities/conversation';
-import { useGroupQuery } from '@/entities/group';
+import { useGroupQuery, useGroupsQuery } from '@/entities/group';
 import { paths } from '@/shared/routes';
 import { ErrorState } from '@/shared/ui/error-state';
 import { PageChromeContext, PageContainer } from '@/shared/ui/page';
@@ -13,19 +14,16 @@ import { Icon } from '@/shared/ui/icon';
 
 /** Каркас группы: шапка с названием, вкладки (сверху на десктопе, снизу на телефоне) */
 export function GroupLayout() {
+  const t = useTranslation();
   const { groupId = '' } = useParams();
   const group = useGroupQuery(groupId);
   const drawn = group.data ? group.data.phase !== 'gathering' : false;
   const conversations = useMyConversationsQuery(groupId, drawn);
   const unread = conversations.data?.reduce((sum, item) => sum + item.unreadCount, 0) ?? 0;
+  // Пока группа грузится, название берём из уже загруженного списка — шапка не прыгает
+  const groups = useGroupsQuery();
+  const title = group.data?.name ?? groups.data?.find((item) => item.id === groupId)?.name;
 
-  if (group.isPending) {
-    return (
-      <PageContainer>
-        <SkeletonList rows={4} />
-      </PageContainer>
-    );
-  }
   if (group.isError) {
     return (
       <>
@@ -38,16 +36,16 @@ export function GroupLayout() {
   }
 
   const tabs: NavItem[] = [
-    { to: paths.group(groupId), label: 'Обзор', icon: 'hat', end: true },
-    { to: paths.recipient(groupId), label: 'Получатель', icon: 'envelope' },
-    { to: paths.wishlist(groupId), label: 'Вишлист', icon: 'list' },
-    { to: paths.chat(groupId), label: 'Чат', icon: 'chat', badge: unread },
+    { to: paths.group(groupId), label: t('Обзор'), icon: 'hat', end: true },
+    { to: paths.recipient(groupId), label: t('Получатель'), icon: 'envelope' },
+    { to: paths.wishlist(groupId), label: t('Вишлист'), icon: 'list' },
+    { to: paths.chat(groupId), label: t('Чат'), icon: 'chat', badge: unread },
   ];
 
   return (
     <>
-      <AppHeader back={paths.groups} title={group.data.name} />
-      <nav aria-label="Разделы группы" className="hidden border-b border-line lg:block">
+      <AppHeader back={paths.groups} title={title} />
+      <nav aria-label={t('Разделы группы')} className="hidden border-b border-line lg:block">
         <ul className="mx-auto flex max-w-3xl gap-1 px-8 pt-6">
           {tabs.map((tab) => (
             <li key={tab.to}>
@@ -66,7 +64,7 @@ export function GroupLayout() {
                 <Icon name={tab.icon} size={20} />
                 {tab.label}
                 {tab.badge ? (
-                  <span className="rounded-full bg-accent px-1.5 text-xs leading-5 text-on-accent tabular">
+                  <span className="rounded-full bg-accent-fill px-1.5 text-xs leading-5 text-on-accent tabular">
                     {tab.badge}
                   </span>
                 ) : null}
@@ -76,9 +74,16 @@ export function GroupLayout() {
         </ul>
       </nav>
       <PageChromeContext.Provider value={{ hasNavBar: true }}>
-        <Outlet />
+        {/* Шапка и вкладки уже на месте, грузится только содержимое */}
+        {group.isPending ? (
+          <PageContainer>
+            <SkeletonList rows={4} />
+          </PageContainer>
+        ) : (
+          <Outlet />
+        )}
       </PageChromeContext.Provider>
-      <MobileNavigation items={tabs} label="Разделы группы" />
+      <MobileNavigation items={tabs} label={t('Разделы группы')} />
     </>
   );
 }

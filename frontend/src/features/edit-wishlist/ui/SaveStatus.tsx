@@ -1,12 +1,14 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import type { ReactNode } from 'react';
 import { Spinner } from '@/shared/ui/spinner';
 
 /** Подпись под полем с автосохранением: «сохраняю…» со спиннером, потом зелёная галочка, которая рисуется */
 export function SaveStatus({ pending, saved, idle }: { pending: boolean; saved: boolean; idle?: ReactNode }) {
+  const t = useTranslation();
   if (pending)
     return (
       <span className="inline-flex items-center gap-1.5">
-        <Spinner className="scale-75" /> сохраняю…
+        <Spinner className="scale-75" /> {t('сохраняю…')}
       </span>
     );
   if (saved)
@@ -23,7 +25,7 @@ export function SaveStatus({ pending, saved, idle }: { pending: boolean; saved: 
             className="motion-safe:animate-[draw-stroke_340ms_120ms_var(--ease-out)_both]"
           />
         </svg>
-        Сохранено
+        {t('Сохранено')}
       </span>
     );
   return idle ?? null;

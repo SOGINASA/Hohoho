@@ -1,3 +1,4 @@
+import { t as translate } from '@/shared/lib/i18n';
 export type ApiErrorCode =
   | 'network'
   | 'unauthorized'
@@ -40,10 +41,12 @@ const codeByStatus = (status: number): ApiErrorCode => {
 export function apiErrorFromResponse(status: number, body: unknown): ApiError {
   const data = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
   const message =
-    (typeof data.message === 'string' && data.error === 'JWT Error' ? 'Сессия истекла' : undefined) ??
+    (typeof data.message === 'string' && data.error === 'JWT Error'
+      ? translate('Сессия истекла')
+      : undefined) ??
     (typeof data.error === 'string' ? data.error : undefined) ??
     (typeof data.message === 'string' ? data.message : undefined) ??
-    'Что-то пошло не так';
+    translate('Что-то пошло не так');
   const code = typeof data.code === 'string' ? (data.code as ApiErrorCode) : codeByStatus(status);
   const details =
     data.details && typeof data.details === 'object' ? (data.details as Record<string, unknown>) : undefined;
@@ -58,8 +61,12 @@ const fallbackByCode: Partial<Record<ApiErrorCode, string>> = {
 };
 
 /** Текст для человека. Серверное сообщение важнее общего, кроме сетевых и 5xx. */
-export function getErrorMessage(error: unknown, fallback = 'Что-то пошло не так, попробуй ещё раз.'): string {
-  if (!isApiError(error)) return fallback;
-  if (error.code === 'network' || error.code === 'server') return fallbackByCode[error.code] ?? fallback;
-  return error.message || fallbackByCode[error.code] || fallback;
+export function getErrorMessage(
+  error: unknown,
+  fallback = translate('Что-то пошло не так, попробуй ещё раз.'),
+): string {
+  if (!isApiError(error)) return translate(fallback);
+  if (error.code === 'network' || error.code === 'server')
+    return translate(fallbackByCode[error.code] ?? fallback);
+  return translate(error.message || fallbackByCode[error.code] || fallback);
 }

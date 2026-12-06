@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useRef } from 'react';
 import { getErrorMessage } from '@/shared/api';
 import { cn } from '@/shared/lib/classnames';
@@ -33,6 +34,7 @@ export function AvatarPicker({
   current: number | null;
   photoUrl: string | null;
 }) {
+  const t = useTranslation();
   const edit = useEditProfile();
   const upload = useUploadAvatar();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -46,7 +48,7 @@ export function AvatarPicker({
   return (
     <fieldset className="flex flex-col">
       <legend className="mb-1.5 px-4 text-[13px] font-medium text-muted">
-        Аватар — игрушка из бабушкиной коробки
+        {t('Аватар — игрушка из бабушкиной коробки')}
       </legend>
       <div className="overflow-hidden rounded-[var(--radius-card)] bg-raised shadow-card">
         <div className="grid grid-cols-6 gap-1.5 p-3 sm:grid-cols-12">
@@ -57,7 +59,7 @@ export function AvatarPicker({
                 key={ornament}
                 type="button"
                 aria-pressed={selected}
-                aria-label={ornamentNames[ornament - 1]}
+                aria-label={t(ornamentNames[ornament - 1] ?? '')}
                 disabled={edit.isPending}
                 onClick={() => pick(ornament)}
                 className={cn(
@@ -65,7 +67,7 @@ export function AvatarPicker({
                   selected ? 'shadow-[0_0_0_2.5px_var(--accent)]' : '',
                 )}
               >
-                <Avatar name={ornamentNames[ornament - 1]!} ornament={ornament} size="md" />
+                <Avatar name={t(ornamentNames[ornament - 1] ?? '')} ornament={ornament} size="md" />
               </button>
             );
           })}
@@ -80,7 +82,8 @@ export function AvatarPicker({
             const file = event.target.files?.[0];
             if (file)
               upload.mutate(file, {
-                onError: (error) => toast(getErrorMessage(error, 'Не получилось загрузить фото'), 'danger'),
+                onError: (error) =>
+                  toast(getErrorMessage(error, t('Не получилось загрузить фото')), 'danger'),
               });
             event.target.value = '';
           }}
@@ -91,8 +94,8 @@ export function AvatarPicker({
           className="press relative flex min-h-[50px] w-full items-center gap-3 px-4 text-[17px] text-accent before:absolute before:top-0 before:right-0 before:left-4 before:h-px before:origin-top before:scale-y-50 before:bg-separator"
         >
           {upload.isPending ? <Spinner /> : <Icon name="plus" size={20} />}
-          <span className="flex-1 text-left">Своё фото</span>
-          {photoUrl && <Avatar name={name} src={photoUrl} size="sm" label="Твоё фото" />}
+          <span className="flex-1 text-left">{t('Своё фото')}</span>
+          {photoUrl && <Avatar name={name} src={photoUrl} size="sm" label={t('Твоё фото')} />}
         </button>
       </div>
     </fieldset>

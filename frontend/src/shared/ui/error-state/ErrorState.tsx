@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { getErrorMessage, isApiError } from '../../api';
 import { Button } from '../button';
 import { EmptyState } from '../empty-state';
@@ -9,15 +10,16 @@ interface Props {
 }
 
 export function ErrorState({ error, onRetry, title }: Props) {
+  const t = useTranslation();
   const offline = isApiError(error) && error.code === 'network';
   return (
     <EmptyState
       illustration={offline ? 'offline' : undefined}
-      title={title ?? (offline ? 'Связь пропала' : 'Не получилось загрузить')}
+      title={title ?? (offline ? t('Связь пропала') : t('Не получилось загрузить'))}
       action={
         onRetry && (
           <Button variant="secondary" onClick={onRetry}>
-            Попробовать ещё раз
+            {t('Попробовать ещё раз')}
           </Button>
         )
       }

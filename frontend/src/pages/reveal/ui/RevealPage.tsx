@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { useGroupQuery } from '@/entities/group';
@@ -19,11 +20,12 @@ const prefersReducedMotion = () =>
 
 /** День вручения: бумажки разворачиваются по очереди, цепочкой «кто → кому» */
 export function RevealPage() {
+  const t = useTranslation();
   const { groupId = '' } = useParams();
   const { data: group } = useGroupQuery(groupId);
   const revealed = group?.reveal.revealed ?? false;
   const reveal = useRevealQuery(groupId, revealed);
-  useDocumentTitle(['Кто кому дарил', group?.name]);
+  useDocumentTitle([t('Кто кому дарил'), group?.name]);
 
   const pairs = reveal.data ? orderAsChain(reveal.data) : [];
   const [shown, setShown] = useState(0);
@@ -42,15 +44,15 @@ export function RevealPage() {
   if (!revealed) {
     return (
       <PageContainer>
-        <PageHeader title="Кто кому дарил" />
+        <PageHeader title={t('Кто кому дарил')} />
         <EmptyState
           illustration="beforeDraw"
-          title="Пары пока секрет"
-          action={<ButtonLink to={paths.group(groupId)}>К группе</ButtonLink>}
+          title={t('Пары пока секрет')}
+          action={<ButtonLink to={paths.group(groupId)}>{t('К группе')}</ButtonLink>}
         >
           {group.reveal.available
-            ? 'Организатор раскроет пары, когда все обменяются подарками.'
-            : 'Пары можно раскрыть в день вручения, не раньше.'}
+            ? t('Организатор раскроет пары, когда все обменяются подарками.')
+            : t('Пары можно раскрыть в день вручения, не раньше.')}
         </EmptyState>
       </PageContainer>
     );
@@ -62,15 +64,15 @@ export function RevealPage() {
   return (
     <PageContainer>
       <PageHeader
-        title="Кто кому дарил"
-        description={`${group.name} · ${plural(total, ['пара', 'пары', 'пар'])}`}
+        title={t('Кто кому дарил')}
+        description={`${group.name} · ${plural(total, [t('пара'), t('пары'), t('пар')])}`}
       />
       {reveal.isPending && <SkeletonList rows={3} />}
       {reveal.isError && <ErrorState error={reveal.error} onRetry={() => void reveal.refetch()} />}
       {total > 0 && (
         <div className="flex flex-col gap-6">
           <p aria-live="polite" className="sr-only">
-            Раскрыто {openCount} из {total}
+            {t('Раскрыто')} {openCount} {t('из')} {total}
           </p>
           <ol className="flex flex-col gap-5">
             {pairs.map((pair, index) => (
@@ -85,7 +87,7 @@ export function RevealPage() {
           </ol>
           {openCount < total && (
             <Button variant="secondary" className="self-center" onClick={() => setAllAtOnce(true)}>
-              Показать всех сразу
+              {t('Показать всех сразу')}
             </Button>
           )}
         </div>

@@ -5,6 +5,7 @@ import { clearGiftInput } from '@/features/assess-gift';
 import { clearMessageDrafts } from '@/features/send-message';
 import { resetMockDb } from '@/mocks';
 import { tokenMemory, useViewerStore } from '@/shared/auth';
+import { useLocaleStore } from '@/shared/lib/i18n';
 import { server } from './mocks/server';
 
 // jsdom не умеет <dialog>.showModal и matchMedia — минимальные заглушки
@@ -37,6 +38,7 @@ afterEach(() => {
   useViewerStore.getState().setViewerId(null);
   clearGiftInput();
   clearMessageDrafts();
+  useLocaleStore.getState().setLocale('ru');
   localStorage.clear();
 });
 afterAll(() => server.close());

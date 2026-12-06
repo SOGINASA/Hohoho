@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useState } from 'react';
 import { plural } from '@/shared/lib/plural';
 import { cn } from '@/shared/lib/classnames';
@@ -26,6 +27,7 @@ export function RunDrawDialog({
   disabled,
   disabledReason,
 }: Props) {
+  const t = useTranslation();
   const [open, setOpen] = useState(false);
   const draw = useRunDraw(groupId);
 
@@ -33,7 +35,7 @@ export function RunDrawDialog({
     <>
       <div className="flex flex-col items-start gap-2">
         <Button onClick={() => setOpen(true)} disabled={disabled}>
-          Тянуть бумажки
+          {t('Тянуть бумажки')}
         </Button>
         {disabled && disabledReason && <p className="text-sm text-muted">{disabledReason}</p>}
       </div>
@@ -41,12 +43,16 @@ export function RunDrawDialog({
       <Dialog
         open={open}
         onClose={() => !draw.isPending && setOpen(false)}
-        title="Запустить жеребьёвку?"
-        description={`Отменить её будет нельзя. ${plural(memberCount, ['участник', 'участника', 'участников'])}, ${plural(exclusionCount, ['исключение', 'исключения', 'исключений'])}.`}
+        title={t('Запустить жеребьёвку?')}
+        description={t(
+          'Отменить её будет нельзя. {0}, {1}.',
+          plural(memberCount, ['участник', 'участника', 'участников']),
+          plural(exclusionCount, ['исключение', 'исключения', 'исключений']),
+        )}
         footer={
           <>
             <Button variant="secondary" disabled={draw.isPending} onClick={() => setOpen(false)}>
-              Подождать
+              {t('Подождать')}
             </Button>
             <Button
               loading={draw.isPending}
@@ -54,14 +60,14 @@ export function RunDrawDialog({
                 draw.mutate(undefined, {
                   onSuccess: () => {
                     setOpen(false);
-                    toast('Бумажки вытянуты! Каждый узнал, кому дарит', 'success');
+                    toast(t('Бумажки вытянуты! Каждый узнал, кому дарит'), 'success');
                     onDone();
                   },
                   onError: () => setOpen(false),
                 })
               }
             >
-              Тянуть
+              {t('Тянуть')}
             </Button>
           </>
         }

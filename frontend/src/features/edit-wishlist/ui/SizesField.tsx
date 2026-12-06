@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useState } from 'react';
 import type { Sizes } from '@/entities/wishlist';
 import { cn } from '@/shared/lib/classnames';
@@ -41,6 +42,7 @@ function Chips({
 
 /** Размеры чипами; повторное нажатие снимает выбор. Сохраняется сразу. */
 export function SizesField({ groupId, initial }: { groupId: string; initial: Sizes }) {
+  const t = useTranslation();
   const [sizes, setSizes] = useState(initial);
   const save = useWishlistPreferences(groupId);
   const [saved, setSaved] = useState(false);
@@ -69,19 +71,24 @@ export function SizesField({ groupId, initial }: { groupId: string; initial: Siz
   return (
     <fieldset className="flex flex-col">
       <legend className="mb-1.5 flex w-full items-center justify-between gap-2 px-4 text-[13px] font-medium text-muted">
-        <span>Размеры — по желанию, пустые Санта не увидит</span>
+        <span>{t('Размеры — по желанию, пустые Санта не увидит')}</span>
         <span aria-live="polite" className="shrink-0">
           <SaveStatus pending={false} saved={saved} />
         </span>
       </legend>
       <div className="flex flex-col gap-4 rounded-[var(--radius-card)] bg-raised p-4 shadow-card">
         <Chips
-          label="Одежда"
+          label={t('Одежда')}
           options={clothing}
           value={sizes.clothing}
           onPick={(next) => pick('clothing', next)}
         />
-        <Chips label="Обувь" options={shoes} value={sizes.shoes} onPick={(next) => pick('shoes', next)} />
+        <Chips
+          label={t('Обувь')}
+          options={shoes}
+          value={sizes.shoes}
+          onPick={(next) => pick('shoes', next)}
+        />
       </div>
     </fieldset>
   );

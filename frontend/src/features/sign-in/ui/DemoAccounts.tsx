@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { getErrorMessage } from '@/shared/api';
 import { env } from '@/shared/config';
 import { Avatar } from '@/shared/ui/avatar';
@@ -10,12 +11,13 @@ const MOCK_DB_KEY = 'hohoho.mock-db';
 
 /** Вход в демо-аккаунт одним нажатием: на показе не нужно вводить почту и пароль */
 export function DemoAccounts({ onSuccess }: { onSuccess: () => void }) {
+  const t = useTranslation();
   const signIn = useSignIn();
   const pendingEmail = signIn.isPending ? signIn.variables?.email : null;
 
   const footer = (
     <>
-      Пароль у всех <b className="font-semibold">{DEMO_PASSWORD}</b>.
+      {t('Пароль у всех')} <b className="font-semibold">{DEMO_PASSWORD}</b>.
       {env.useMocks && (
         <>
           {' '}
@@ -28,7 +30,7 @@ export function DemoAccounts({ onSuccess }: { onSuccess: () => void }) {
               window.location.reload();
             }}
           >
-            Сбросить демо-данные
+            {t('Сбросить демо-данные')}
           </button>
         </>
       )}
@@ -37,23 +39,26 @@ export function DemoAccounts({ onSuccess }: { onSuccess: () => void }) {
 
   return (
     <section aria-labelledby="demo-accounts" className="flex flex-col gap-2">
-      <List header={<span id="demo-accounts">Демо-аккаунты — вход в одно касание</span>} footer={footer}>
+      <List
+        header={<span id="demo-accounts">{t('Демо-аккаунты — вход в одно касание')}</span>}
+        footer={footer}
+      >
         {demoAccounts.map((account) => (
           <ListItem
             key={account.email}
-            ariaLabel={`Войти как ${account.name}`}
+            ariaLabel={t('Войти как {0}', account.name)}
             leading={<Avatar name={account.name} ornament={account.ornament} size="sm" />}
             title={
               <>
-                {account.name} <span className="text-[15px] text-muted">· {account.role}</span>
+                {account.name} <span className="text-[15px] text-muted">· {t(account.role)}</span>
               </>
             }
-            subtitle={account.hint}
+            subtitle={t(account.hint)}
             trailing={
               pendingEmail === account.email ? (
-                <Spinner label="Вхожу" />
+                <Spinner label={t('Вхожу')} />
               ) : (
-                <span className="shrink-0 text-[15px] font-medium text-accent">Войти</span>
+                <span className="shrink-0 text-[15px] font-medium text-accent">{t('Войти')}</span>
               )
             }
             onClick={() => {
@@ -65,7 +70,7 @@ export function DemoAccounts({ onSuccess }: { onSuccess: () => void }) {
       </List>
       {signIn.isError && (
         <p role="alert" className="px-4 text-[15px] text-danger">
-          {getErrorMessage(signIn.error, 'Демо-вход не сработал')}
+          {getErrorMessage(signIn.error, t('Демо-вход не сработал'))}
         </p>
       )}
     </section>

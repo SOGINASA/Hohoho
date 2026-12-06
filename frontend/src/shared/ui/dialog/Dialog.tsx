@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useEffect, useId, useRef, type PointerEvent, type ReactNode, type RefObject } from 'react';
 import { cn } from '../../lib/classnames';
 import { Icon } from '../icon';
@@ -57,6 +58,7 @@ function useKeyboardInset(active: boolean, ref: RefObject<HTMLElement | null>) {
  * На телефоне выезжает снизу и закрывается свайпом вниз за «ручку» или заголовок, на десктопе — по центру.
  */
 export function Dialog({ open, onClose, title, description, children, footer, className, onClosed }: Props) {
+  const t = useTranslation();
   const closedRef = useRef(onClosed);
   useEffect(() => {
     closedRef.current = onClosed;
@@ -193,7 +195,7 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
             >
               {/* Видимый кружок 30 px, зона касания 44 px */}
               <span className="grid size-[30px] place-items-center rounded-full bg-fill text-muted transition-transform group-hover:bg-fill-strong group-active:scale-90">
-                <Icon name="close" size={16} label="Закрыть" />
+                <Icon name="close" size={16} label={t('Закрыть')} />
               </span>
             </button>
           </div>

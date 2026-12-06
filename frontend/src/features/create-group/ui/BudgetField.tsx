@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { budgetPresets, currencySymbol, type Currency } from '@/shared/lib/money';
 import { cn } from '@/shared/lib/classnames';
 import { FormField } from '@/shared/ui/form-field';
@@ -16,14 +17,11 @@ const group = (value: number) => value.toLocaleString('ru-RU');
 
 /** Быстрые суммы — так обычно и договариваются (раздел 7, п. 2) */
 export function BudgetField({ budget, currency, error, onChange }: Props) {
+  const t = useTranslation();
   const numeric = Number(budget.replace(/\s/g, ''));
   return (
     <div className="flex flex-col gap-3">
-      <FormField
-        label="Бюджет на подарок"
-        error={error}
-        hint="Верхняя граница: дешевле можно, дороже — нечестно"
-      >
+      <FormField label={t('Бюджет на подарок')} error={error}>
         <div className="flex gap-2">
           <Input
             inputMode="numeric"
@@ -33,7 +31,7 @@ export function BudgetField({ budget, currency, error, onChange }: Props) {
             className="tabular"
           />
           <select
-            aria-label="Валюта"
+            aria-label={t('Валюта')}
             value={currency}
             onChange={(event) => onChange({ currency: event.target.value as Currency })}
             className={cn(fieldClass.replace('w-full', 'w-24'), 'min-h-12 shrink-0 px-3')}
@@ -46,7 +44,7 @@ export function BudgetField({ budget, currency, error, onChange }: Props) {
           </select>
         </div>
       </FormField>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Быстрые суммы">
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t('Быстрые суммы')}>
         {budgetPresets[currency].map((preset) => (
           <button
             key={preset}

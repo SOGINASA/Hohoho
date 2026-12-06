@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useState } from 'react';
 import { useParams } from 'react-router';
 import { useGroupQuery } from '@/entities/group';
@@ -26,6 +27,7 @@ type Sheet = { mode: 'add' } | { mode: 'edit'; item: WishlistItem } | null;
 
 /** Тетрадный лист в клетку: позиции с рукописными номерами, «что не дарить» — красным карандашом */
 export function MyWishlistPage() {
+  const t = useTranslation();
   const { groupId = '' } = useParams();
   const { data: group } = useGroupQuery(groupId);
   const wishlist = useMyWishlistQuery(groupId);
@@ -45,18 +47,20 @@ export function MyWishlistPage() {
     setHighlightId(itemId);
     if (first) celebrate();
     toast(
-      shown.mode === 'edit' ? 'Сохранено' : first ? 'Первое желание записано!' : 'Желание добавлено',
+      shown.mode === 'edit' ? t('Сохранено') : first ? t('Первое желание записано!') : t('Желание добавлено'),
       'success',
     );
   };
-  useDocumentTitle(['Мой вишлист', group?.name]);
+  useDocumentTitle([t('Мой вишлист'), group?.name]);
 
   return (
     <PageContainer>
       <PageHeader
-        title="Мой вишлист"
+        title={t('Мой вишлист')}
         description={
-          group ? `Его увидит только твой Тайный Санта. Бюджет ${formatBudget(group.budget)}.` : undefined
+          group
+            ? t('Его увидит только твой Тайный Санта. Бюджет {0}.', formatBudget(group.budget))
+            : undefined
         }
       />
       {wishlist.isPending && <SkeletonList rows={3} />}
@@ -67,14 +71,14 @@ export function MyWishlistPage() {
             {wishlist.data.items.length === 0 ? (
               <EmptyState
                 illustration="emptyWishlist"
-                title="Чистый лист"
+                title={t('Чистый лист')}
                 action={
                   <Button onClick={() => openSheet({ mode: 'add' })}>
-                    <Icon name="plus" size={20} /> Написать желание
+                    <Icon name="plus" size={20} /> {t('Написать желание')}
                   </Button>
                 }
               >
-                Напиши хотя бы одно желание, Санте так будет проще.
+                {t('Напиши хотя бы одно желание, Санте так будет проще.')}
               </EmptyState>
             ) : (
               <>
@@ -98,7 +102,7 @@ export function MyWishlistPage() {
                 </ul>
                 <div className="border-t-[0.5px] border-separator bg-raised py-3">
                   <Button variant="ghost" onClick={() => openSheet({ mode: 'add' })}>
-                    <Icon name="plus" size={20} /> Ещё желание
+                    <Icon name="plus" size={20} /> {t('Ещё желание')}
                   </Button>
                 </div>
               </>
@@ -112,8 +116,8 @@ export function MyWishlistPage() {
       <Dialog
         open={sheet !== null}
         onClose={() => setSheet(null)}
-        title={shown.mode === 'edit' ? 'Изменить желание' : 'Новое желание'}
-        description={shown.mode === 'add' ? 'Вставь ссылку — название и цену подставим сами' : undefined}
+        title={shown.mode === 'edit' ? t('Изменить желание') : t('Новое желание')}
+        description={shown.mode === 'add' ? t('Вставь ссылку — название и цену подставим сами') : undefined}
       >
         <WishlistItemForm
           key={shown.mode === 'edit' ? shown.item.id : 'new'}

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/shared/lib/i18n';
 import { useState } from 'react';
 import type { Exclusion, Member } from '@/entities/group';
 import { getErrorMessage } from '@/shared/api';
@@ -18,9 +19,10 @@ interface Props {
 
 /** Выбери двоих или больше — они не будут дарить друг другу (пара, семья, соседи по столу) */
 export function DrawExclusionsEditor({ groupId, members, exclusions, disabled }: Props) {
+  const t = useTranslation();
   const [selected, setSelected] = useState<string[]>([]);
   const save = useDrawExclusions(groupId);
-  const nameOf = (id: string) => members.find((member) => member.userId === id)?.displayName ?? 'Кто-то';
+  const nameOf = (id: string) => members.find((member) => member.userId === id)?.displayName ?? t('Кто-то');
 
   const commit = (next: string[][]) =>
     save.mutate(next, {
@@ -37,10 +39,10 @@ export function DrawExclusionsEditor({ groupId, members, exclusions, disabled }:
     <section className="flex flex-col gap-4" aria-labelledby="exclusions-title">
       <div>
         <h2 id="exclusions-title" className="text-[22px] leading-7">
-          Кто не дарит друг другу
+          {t('Кто не дарит друг другу')}
         </h2>
         <p className="mt-1 text-muted">
-          Пары и семьи обычно дарят друг другу и так. Отметь их, чтобы жеребьёвка их развела.
+          {t('Пары и семьи обычно дарят друг другу и так. Отметь их, чтобы жеребьёвка их развела.')}
         </p>
       </div>
 
@@ -61,7 +63,7 @@ export function DrawExclusionsEditor({ groupId, members, exclusions, disabled }:
 
       {!disabled && (
         <>
-          <div role="group" aria-label="Участники для связки" className="flex flex-wrap gap-2">
+          <div role="group" aria-label={t('Участники для связки')} className="flex flex-wrap gap-2">
             {members.map((member) => {
               const on = selected.includes(member.userId);
               return (
@@ -97,7 +99,7 @@ export function DrawExclusionsEditor({ groupId, members, exclusions, disabled }:
             className="self-start"
           >
             <Icon name="thread" size={20} />
-            {selected.length < 2 ? 'Выбери хотя бы двоих' : `Связать: ${selected.length}`}
+            {selected.length < 2 ? t('Выбери хотя бы двоих') : t('Связать: {0}', selected.length)}
           </Button>
         </>
       )}
